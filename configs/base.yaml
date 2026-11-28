@@ -4,7 +4,11 @@ network:
   filters: 128         # tentative (CLAUDE.md)
 
 mcts:
-  simulations: null
+  simulations: null          # per move; ~100, set by the pilot (#18: fixed for the whole run)
+  c_puct: 1.25               # PUCT exploration constant; tune in the pilot
+  dirichlet_alpha: 0.3       # root noise, self-play only [AlphaZero]
+  dirichlet_weight: 0.25
+  temperature_plies: 30      # sample from visit counts for this many plies, then play the most visited
 
 budget:
   network_evaluations: null  # B, set from experiments/pilot.py
