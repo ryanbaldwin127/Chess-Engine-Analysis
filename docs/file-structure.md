@@ -43,10 +43,14 @@ chess-zero/
 ├── analysis/
 │   ├── plots.py            # Elo vs compute, training curves, scaling curves
 │   ├── data_stats.py       # summarize the human-game data into results/data_stats_<month>.json
-│   └── pipeline_figures.ipynb  # data-pipeline figures and counts table -> figures/pipeline/
+│   ├── pipeline_figures.ipynb  # data-pipeline figures and counts table -> figures/pipeline/
+│   ├── mcts_figures.ipynb  # how the search works, noise, temperature, throughput -> figures/mcts/
+│   └── train_demo_net.py   # 10-minute small network for the MCTS figures (not the real learner)
 │
 ├── results/
-│   └── data_stats_2026-10.json  # small summary the pipeline figures read
+│   ├── data_stats_2026-10.json  # small summary the pipeline figures read
+│   ├── mcts_throughput_2026-11-28.json  # first search benchmark (decisions #26)
+│   └── demo_net_2026-11-28.pt / .json   # demonstration network for the MCTS figures
 │
 ├── figures/                # figures for the write-up, one folder per section
 │   └── pipeline/           # PDF + PNG, and pipeline_counts.tex

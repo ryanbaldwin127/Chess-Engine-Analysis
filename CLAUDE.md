@@ -34,7 +34,7 @@ We train AlphaZero-style chess models (small ResNet + MCTS) and test **how much 
 
 - **Data pipeline: done for October 2026.** `pipeline/run_month.sh` ran `filter_games.py` and `make_rows.py` on Ryan's Spark cluster. `data/filtered_2026-10/`: 24.95M games (26.2% of 95.4M), 20 GB. `data/rows_2026-10/{train,val}`: 816.7M rows from 12.6M games with a base of 10+ minutes (train 735.1M, val 81.6M, no game in both), 400 shards each, 40 GB. Counts are in each folder's `_stats.json` / `stats.json` and `docs/decisions.md` #9–#11.
 - **Data on the shared folder:** the October 2026 Lichess month (checksum verified) is split into 954 chunks of 100,000 games each (about 95.4M games) in `data/chunks_2026-10/`.
-- **MCTS:** Josh has an implementation that isn't pushed yet.
+- **MCTS:** `chesszero/mcts.py` (batched PUCT search, network/uniform/material evaluators) and `MCTSPlayer` are written and tested (`docs/decisions.md` #26). About 6,600 evals/s per worker process; several processes per GPU scale almost linearly. The real `ResidualTower` in `model.py` is still a stub (Munisa).
 - Everything else is still to build. The **chess core** (`encoding.py`, `players.py`, `game.py`) comes first because everything imports it.
 
 ## Experiment rules

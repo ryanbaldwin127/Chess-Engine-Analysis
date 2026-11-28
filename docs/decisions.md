@@ -32,12 +32,14 @@ from [references.md](references.md).
 | 17 | [Self-play draw rate and the value signal](#17-self-play-draw-rate-and-the-value-signal) | Open |
 | 18 | [Keep the simulation count fixed](#18-keep-the-simulation-count-fixed) | Open |
 | 19 | [Learning-rate schedule](#19-learning-rate-schedule) | Open |
-| 20 | [Starting value for unvisited moves in search](#20-starting-value-for-unvisited-moves-in-search) | Open |
+| 20 | [Starting value for unvisited moves in search](#20-starting-value-for-unvisited-moves-in-search) | Decided |
 | 21 | [Use Stockfish 19 from the official release for evaluation](#21-use-stockfish-19-from-the-official-release-for-evaluation) | Decided |
 | 22 | [Use a convolutional policy head](#22-use-a-convolutional-policy-head) | Decided |
 | 23 | [Supervised row format and how the dataset reads it](#23-supervised-row-format-and-how-the-dataset-reads-it) | Decided |
 | 24 | [Branch the conditions from one supervised run](#24-branch-the-conditions-from-one-supervised-run) | Open |
 | 25 | [Count self-play evaluations when the learner ingests them](#25-count-self-play-evaluations-when-the-learner-ingests-them) | Decided (ratio value open) |
+| 26 | [How the search is implemented](#26-how-the-search-is-implemented) | Decided (c_puct and simulations open) |
+| 27 | [Probe: how many simulations a model needs to find a sacrifice](#27-probe-how-many-simulations-a-model-needs-to-find-a-sacrifice) | Open (proposed) |
 
 ---
 
@@ -238,7 +240,7 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
 ## 20. Starting value for unvisited moves in search
 
 - **Date:** Nov 19, 2026
-- **Status:** Open. Revisit when reviewing Josh's MCTS.
+- **Status:** Decided, Nov 28, 2026: the recommendation below. Implemented in `chesszero/mcts.py` (`Node.select`); `tests/test_mcts.py` checks the signs (values, backed-up Q and root value all positive for the winning side to move, both colours).
 - **Question:** What value should search assume for a move it hasn't visited yet (first-play urgency, FPU)?
 - **Recommendation:** Use the parent node's network value, as in CLAUDE.md, and test that the parent and child values use the same player's perspective. Leela's version (parent value minus a penalty that grows with the prior probability of the moves already visited) suits chess better at scale. Try it only if a match shows search quality is the weak point.
 - **Alternatives:** Assuming 0, a draw (spreads visits across moves the network already rates poorly).
@@ -323,3 +325,31 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
   - Counting at generation, which would need workers to report counts separately and would count work that never affected the model.
   - A synchronous design where all workers play one generation with the same weights and wait at a barrier: no staleness or discarded work, but machines sit idle waiting for the slowest. (Correction, Nov 27, 2026: this entry first called this "AlphaGo Zero-style". AlphaGo Zero actually ran training, evaluation and self-play asynchronously, with an evaluator choosing the network that plays [AlphaGoZero]. The barrier-per-generation loop is the one in the alpha-zero-general reference code [AZGeneral]. See `docs/distributed-system.md`, section 7.)
   - Letting the learner train as fast as it can.
+
+## 26. How the search is implemented
+
+- **Date:** Nov 28, 2026
+- **Status:** Decided. Implemented in `chesszero/mcts.py` (Ryan, with Josh's agreement; it replaces the rollout search in `MCTS_Files/`). `mcts.simulations` and `mcts.c_puct` are tuned in the pilot.
+- **Decisions:**
+  - **No rollouts, no Stockfish in the search.** Each new position is evaluated once by the network (prior and value), as in AlphaZero [AlphaZero]. The earlier version in `MCTS_Files/` used random rollouts and a Stockfish evaluation, which #3 rules out for training; Stockfish stays in evaluation only.
+  - **Batching:** a worker searches many games in lockstep; each simulation step takes one leaf per game and sends all leaves through the network in one batch, so no virtual loss is needed.
+  - **A fresh tree for every move** (no reuse of the subtree after the move is played). Simpler, and makes the cost of every move at most `simulations + 1` evaluations. Reuse could be added later as a speed-up, identically in every condition.
+  - **Terminal positions:** checkmate (−1 for the side to move), stalemate, insufficient material, the 50-move rule and threefold repetition (0). Terminal positions cost no evaluation. The game loop's 300-ply cap isn't known to the search.
+  - **Budget counting:** `BatchedMCTS.evals` counts positions sent through the network, which is what each game file will report as its self-play evaluations (#1, #25). A test checks it against the evaluator's actual calls.
+  - **c_puct = 1.25, constant,** as a starting value. AlphaZero's pseudocode starts its exploration term at 1.25 and lets it grow slowly with the visit count [AlphaZero]; the growth only matters at far more simulations than our ~100. **Unverified from memory: check the supplementary pseudocode before citing.**
+  - **Evaluation play:** `MCTSPlayer` uses no noise and plays the most-visited move.
+- **Tests:** mate-in-1 for both colours (uniform priors and an untrained network), mate-in-2 checked against a brute-force solver, signs and perspectives, batched search identical to searching each game alone, one network call per step, exact evaluation counts, the board restored after search, noise only when asked, and the network priors equal to the training loss's masked softmax.
+- **Finding:** the material-count baseline needs about 3,000 simulations, not 800, to find a mate-in-2 that starts with a rook sacrifice, because its value function scores the sacrifice as losing (the horizon effect). Quiet mates-in-2 it finds at 800. Relevant when choosing the baseline's simulation count for the Elo pool.
+- **Throughput (first measurement, blowfish, Nov 28):** an 8 × 128 residual network, 128 games in lockstep, 100 simulations: about 6,600 evaluations per second per worker process. The GPU is mostly idle: per batch of 128, the network takes about 2 ms, while python-chess's legal-move generation and our encoding take about 9 ms. Throughput adds up almost linearly across processes on one GPU: 4 processes gave about 25,000 evaluations per second in total, 8 about 47,000. So run several self-play workers per machine (the fish machines have 32 cores), leaving cores for other users. A lookup table for move indices would save only about 12%.
+
+## 27. Probe: how many simulations a model needs to find a sacrifice
+
+- **Date:** Nov 28, 2026
+- **Status:** Open (proposed by Ryan). Build the position set before the pilot, so the pilot model can be measured.
+- **Idea:** a value function sees a sacrifice as losing material, so a search guided only by values needs many simulations to see the mate behind it (the horizon effect, #26: the material baseline needs about 3,000 simulations for a mate in two that starts with a rook sacrifice). A good policy fixes this by giving the forcing move a high prior, so the search looks at it early. How few simulations a model needs to find such mates measures whether its policy has learned to look at forcing moves, separately from playing strength. `analysis/mcts_figures.ipynb` (figure `sacrifice_by_simulations`) shows the effect on one position: a hand-made prior that favours checks finds the mate in about 100 simulations.
+- **Plan:**
+  - A fixed set of positions where the only winning first move gives up material and leads to a forced mate (or a large material gain), checked with a brute-force solver or Stockfish. Source: the Lichess puzzle database [Lichess] (`lichess_db_puzzle.csv.zst`, about 6.2 million puzzles, CC0; checked Nov 28, 2026). Take puzzles whose `Themes` include `sacrifice` and `mateIn2` or `mateIn3` (theme keys from lila's `translation/source/puzzleTheme.xml`), filter by `Popularity` and `NbPlays`, and sample a few hundred across `Rating`. Format: `FEN` is the position *before* the opponent's move and the first move in `Moves` (UCI) is that move; apply it to get the probe position, and the second move is the answer. No need to search our own games for sacrifices.
+  - For each model, search each position at 25, 50, 100, 200, 400, 800, 1,600 and 3,200 simulations, without noise, and record whether the most-visited move is the winning one and its share of the visits.
+  - Report the share of positions solved at each simulation count, with the material baseline and uniform priors as reference lines, for the pilot model and each condition's final model (and at each checkpoint, if cheap). This could show whether supervised pre-training (which learns human moves, including human sacrifices) or self-play gives a policy that points the search at forcing moves sooner.
+- **Cost:** a few hundred positions × 8 simulation counts × at most 3,200 simulations is a few million evaluations per model, minutes on one GPU, and outside the training budget (evaluation, like Elo matches).
+
