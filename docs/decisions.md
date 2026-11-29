@@ -24,14 +24,14 @@ from [references.md](references.md).
 | 9 | [Game filter thresholds](#9-game-filter-thresholds) | Decided |
 | 10 | [Drop positions played with under 30 seconds on the clock](#10-drop-positions-played-with-under-30-seconds-on-the-clock) | Decided |
 | 11 | [Which time controls go into the training rows](#11-which-time-controls-go-into-the-training-rows) | Open (after the pilot) |
-| 12 | [bf16 mixed precision on the GPU](#12-bf16-mixed-precision-on-the-gpu) | Open |
+| 12 | [bf16 mixed precision on the GPU](#12-bf16-mixed-precision-on-the-gpu) | Implemented (confirm in the pilot) |
 | 13 | [Repetition-count input planes](#13-repetition-count-input-planes) | Decided |
 | 14 | [Squeeze-and-excitation residual blocks](#14-squeeze-and-excitation-residual-blocks) | Open |
 | 15 | [Training batch size](#15-training-batch-size) | Open |
 | 16 | [Screen design choices on a small network](#16-screen-design-choices-on-a-small-network) | Open |
 | 17 | [Self-play draw rate and the value signal](#17-self-play-draw-rate-and-the-value-signal) | Open |
 | 18 | [Keep the simulation count fixed](#18-keep-the-simulation-count-fixed) | Open |
-| 19 | [Learning-rate schedule](#19-learning-rate-schedule) | Open |
+| 19 | [Learning-rate schedule](#19-learning-rate-schedule) | Implemented as #28 (values open) |
 | 20 | [Starting value for unvisited moves in search](#20-starting-value-for-unvisited-moves-in-search) | Decided |
 | 21 | [Use Stockfish 19 from the official release for evaluation](#21-use-stockfish-19-from-the-official-release-for-evaluation) | Decided |
 | 22 | [Use a convolutional policy head](#22-use-a-convolutional-policy-head) | Decided |
@@ -40,6 +40,11 @@ from [references.md](references.md).
 | 25 | [Count self-play evaluations when the learner ingests them](#25-count-self-play-evaluations-when-the-learner-ingests-them) | Decided (ratio value open) |
 | 26 | [How the search is implemented](#26-how-the-search-is-implemented) | Decided (c_puct and simulations open) |
 | 27 | [Probe: how many simulations a model needs to find a sacrifice](#27-probe-how-many-simulations-a-model-needs-to-find-a-sacrifice) | Open (proposed) |
+| 28 | [The supervised learner: optimizer, schedule, checkpoints](#28-the-supervised-learner-optimizer-schedule-checkpoints) | Decided (values confirmed in the pilot) |
+| 29 | [Network size is fixed, not compute-optimal](#29-network-size-is-fixed-not-compute-optimal) | Open (write-up caveat; optional side run) |
+| 30 | [Self-play worker: continuous games, game file format](#30-self-play-worker-continuous-games-game-file-format) | Decided |
+| 31 | [Self-play learner: ingest on demand, replay window, starting points](#31-self-play-learner-ingest-on-demand-replay-window-starting-points) | Decided (window size open) |
+| 32 | [Match runner: schedule, Elo fit, weak Stockfish opponents](#32-match-runner-schedule-elo-fit-weak-stockfish-opponents) | Proposed (Munisa) |
 
 ---
 
@@ -175,7 +180,7 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
 ## 12. bf16 mixed precision on the GPU
 
 - **Date:** Nov 19, 2026
-- **Status:** Open. Revisit when writing `chesszero/model.py` and the training loop.
+- **Status:** Open. Revisit when writing `chesszero/model.py` and the training loop. (Nov 28, 2026: implemented in the supervised learner as `training.bf16`, on by default on the GPU; the masked softmax stays float32. Confirm stability in the pilot. See #28.)
 - **Question:** Run self-play inference and training under bf16 autocast?
 - **Recommendation:** Adopt. The fish machines' RTX 4000 Ada GPUs support bf16, which speeds up both self-play and training. It's standard practice and doesn't affect the comparison between conditions, provided every condition uses it.
 - **Check when implementing:** confirm the loss and value outputs stay stable, and keep the softmax over masked moves in float32 if -inf masking misbehaves in bf16.
@@ -231,7 +236,7 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
 ## 19. Learning-rate schedule
 
 - **Date:** Nov 19, 2026
-- **Status:** Open. Revisit when writing the training loop.
+- **Status:** Open. Revisit when writing the training loop. (Nov 28, 2026: implemented as recommended, see #28.)
 - **Question:** Which learning-rate schedule should the learner use?
 - **Recommendation:** A simple schedule defined as a function of the budget spent (n_eval / B), identical across conditions. Cam's cosine schedule with decaying warm restarts has several settings that would each need tuning, and is harder to keep identical across five conditions.
 - **Open sub-question:** whether the rate should reset when a run switches from supervised training to self-play.
@@ -352,4 +357,78 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
   - For each model, search each position at 25, 50, 100, 200, 400, 800, 1,600 and 3,200 simulations, without noise, and record whether the most-visited move is the winning one and its share of the visits.
   - Report the share of positions solved at each simulation count, with the material baseline and uniform priors as reference lines, for the pilot model and each condition's final model (and at each checkpoint, if cheap). This could show whether supervised pre-training (which learns human moves, including human sacrifices) or self-play gives a policy that points the search at forcing moves sooner.
 - **Cost:** a few hundred positions × 8 simulation counts × at most 3,200 simulations is a few million evaluations per model, minutes on one GPU, and outside the training budget (evaluation, like Elo matches).
+
+## 28. The supervised learner: optimizer, schedule, checkpoints
+
+- **Date:** Nov 28, 2026
+- **Status:** Decided. Implemented in `training/train_supervised.py`, `chesszero/schedule.py` and `chesszero/storage.py`; tested in `tests/test_train_supervised.py`. The values (learning rate, batch size, warm-up) are starting points the pilot confirms.
+- **Decisions:**
+  - **Optimizer: AdamW,** peak learning rate 2e-3, weight decay 1e-4 (the L2 term; no dropout). A 10-minute run of a small network with these settings reached 41% move-matching on validation (`results/demo_net_2026-11-28.json`), so they're a working start. AlphaZero used SGD with momentum [AlphaZero]; AdamW needs less tuning, which matters with one pilot.
+  - **Schedule (#19):** linear warm-up over the first 1% of B, then cosine decay to 5% of the peak at B, as a function of n_eval / B only. The rate changes every 100 gradient steps, not every step. It doesn't depend on the condition, so it's continuous across the switch to self-play (answering #19's sub-question: no reset), and branching (#24) stays equivalent to separate runs.
+  - **Same start everywhere:** weight initialization and data order come from `training.seed`. A test checks that a 25% run's weights at 0.25·B are bit-identical to the trunk's.
+  - **Checkpoints:** at every multiple of `checkpoint_every` plus n_eval 0 (the random starting weights, where condition 0's self-play starts and every Elo curve begins). Weights-only files at every checkpoint, for self-play workers and the Elo pool; full state (optimizer and budget) only in `checkpoints/latest.pt` and at the switch points 0, B/4, B/2, 3B/4 and B, which branching needs (CLAUDE.md, Storage). Each checkpoint validates on the first 100,000 validation positions (outside B) and logs `Budget.record()` with the validation numbers to `logs/checkpoints.jsonl`.
+  - **Resuming:** from `checkpoints/latest.pt`, with a new pass over the data (#23). SIGINT and SIGTERM save it first, and a run refuses to resume from a directory with a different network, budget or condition.
+  - **Run directory:** `<paths.runs>/condition_<p>/{weights,checkpoints,logs}` on the shared folder (`paths.runs` = `checkpoints/`).
+- **First measurement (blowfish, Nov 28, stand-in two-layer network, 494k parameters, bf16, 14 loader workers):** about 38,800 samples per second, with the GPU waiting for data 72–75% of the time. With a network this small the loader (python-chess decoding FENs) is the bottleneck; the real network does more GPU work per sample, so the pilot must measure R_sup with it, and try more loader workers (the machines have 32 cores) before considering pre-encoded shards (#23).
+- **R_sup with the real network (blowfish, Nov 28, 8 × 128 residual tower, 2.56M parameters, bf16, batch 512, 14 loader workers, 3 minutes):** about **30,000 samples per second** (90,000 network evaluations per second of budget), with the GPU waiting for data only about 1% of the time. The GPU is the bottleneck, so the loader needs no optimization at this network size. Decoding costs about 170 µs per sample on one core (legal-move mask 55, FEN parsing 41, planes 18, per-sample tensor overhead about 48), so 14 workers supply roughly 40,000 samples per second.
+- **Alternatives:** SGD with momentum and a step schedule, as in AlphaZero (more tuning); a schedule that decays to the end of each run's own supervised phase (breaks branching, #24); full state at every checkpoint (about three times the space, for no use).
+
+## 29. Network size is fixed, not compute-optimal
+
+- **Date:** Nov 28, 2026
+- **Status:** Open. A caveat for the write-up, plus an optional side run if the pilot leaves time.
+- **Context:** scaling-law work on language models finds that, for a fixed compute budget, the best results come from choosing model size and training length together, and that a larger model stopped well short of convergence beats a small model trained to convergence [ScalingLaws]. A later study moved the optimum toward smaller models trained on more data [Chinchilla]. For AlphaZero-style agents on Hex, similar laws hold, with a further trade-off between training compute and search compute [ScalingBoardGames].
+- **What we do:** one network size (tentatively 8 × 128, about 2.4M parameters) for every condition, chosen for throughput, not as the compute-optimal size for B. That's required for the comparison (CLAUDE.md, Experiment rules: same network everywhere), and it means:
+  - Our compute unit is consistent with theirs. A network evaluation costs a fixed number of FLOPs for a fixed network, so counting evaluations is counting FLOPs up to a constant, and the ×3 for training matches their 6N vs 2N per example (#1). For a convolutional network the FLOPs per evaluation are about 2N × 64 rather than 2N, since each convolution weight is applied at all 64 squares, but the 3× training-to-inference ratio is the same.
+  - **The caveat:** the best split between supervised training and self-play could depend on model size. A small network may saturate on human data sooner, which would favour switching to self-play earlier, and a larger one may keep gaining from human data for longer. Our result holds for one size.
+- **Optional side run:** repeat one or two conditions (say 25% and 75%) with a smaller and a larger network at the same B, on the screening setup of #16, to see whether the ranking changes. Outside B and reported separately.
+- **For the write-up (Ryan):** even without the side run, state that [ScalingLaws] implies the best split would likely shift with model size. The result is directly useful to people building chess engines or other personal-scale models that need a similar supervised-then-self-play split. Combined with the finding that a larger model beats a smaller one even short of convergence, it suggests sizing the model to the data and compute available, which ties to a core big-data theme: progress on a problem is often limited by how much data can be collected.
+- **Also worth relating in the write-up:** the 100% condition, by its end, has seen B / 3 human samples. If that's a small share of the 735M training rows, our supervised phase is data-rich and compute-limited, the regime [ScalingLaws] describes, rather than repeating data.
+
+## 30. Self-play worker: continuous games, game file format
+
+- **Date:** Nov 28, 2026
+- **Status:** Decided. Implemented in `training/selfplay_worker.py`; tested in `tests/test_selfplay_worker.py`.
+- **Decisions:**
+  - **Continuous games, not fixed batches.** A worker keeps `selfplay.parallel_games` games in lockstep and starts a new game in a slot as soon as one ends, so every network batch stays full. With fixed batches (all games start together, the file is written when the last one ends) the batch shrinks as games finish and the GPU waits for the longest game, often one running to the 300-ply cap.
+  - **Weights reload between files,** not between games. Games in flight can therefore span two weight versions, so **every position records the version that searched it**: staleness is measured per position, exactly, rather than per file (docs/distributed-system.md, section 5).
+  - **Exact evaluation counts per file.** The search reports evaluations per board (`BatchedMCTS.last_evals`), the worker sums them per game, and a file's `evals` covers its own games only. Games in flight when a worker stops are lost and were never counted (#25).
+  - **Game file:** Parquet, one row per position (`fen`, `repetition_count`, `z`, policy indices and visit counts, `root_value`, `weights_version`), with the #25 metadata (host, pid, seed, weight versions, evaluations, games, plies, start and end times, search settings, and per game the result, termination, evaluations and moves) as JSON in the file's schema metadata. The position columns match the supervised rows where they overlap, so the self-play learner decodes them with the same code (`encode_row`), and a test checks that a stored position decodes to exactly the planes the search saw. Moves are kept per game for PGN export (the archive, docs/distributed-system.md section 8).
+  - **Names:** `<host>-<pid>-<start time>-<sequence>.parquet`, unique across machines and restarts, written under a temporary name and renamed into `inbox/`.
+  - **Seeds differ per worker** (drawn from the OS unless given, and recorded in the file), otherwise workers on the same weights would play identical games.
+  - **Stopping:** a `DONE` file in the run directory (written by the self-play learner when B is spent), a signal, or a limit.
+  - **Rules:** games start from the standard position (#4) and end as in `chesszero/game.py` (checkmate, stalemate, insufficient material, claimable repetition or 50-move draws), with the 300-ply cap scored as a draw. Noise at the root, temperature 1 for the first 30 plies, then the most-visited move (#26).
+  - **One CPU thread per worker** (`torch.set_num_threads(1)`), since several workers share a machine.
+- **First measurement (blowfish, Nov 28):** 8 × 128 network after 3 minutes of supervised training, 100 simulations, 128 games per worker, bf16:
+  - 1 worker: about **5,400 evaluations per second** (the search-only benchmark in #26 gave 6,600; the rest goes to game bookkeeping such as draw-claim checks and FEN strings).
+  - 4 workers on one GPU: about **19,900 per second in total** (about 5,000 each), so close to linear again.
+  - 832 games: median 78 plies, about 10,000 evaluations per game (99.6 per position), 98% ended in checkmate (this weak, sampled play rarely reaches the move cap). Files are about 100 bytes per position (0.27 MB per 32 games), so inbox space isn't a concern.
+- **Alternatives:** fixed batches (simpler, wasted GPU time at the end of every batch); one file per game (too many small files on NFS, CLAUDE.md); storing planes instead of FENs (about 1,300 bytes per position instead of about 60, and the learner decodes FENs fast enough, #28).
+
+## 31. Self-play learner: ingest on demand, replay window, starting points
+
+- **Date:** Nov 28, 2026
+- **Status:** Decided. Implemented in `training/train_selfplay.py` (with `training/learner_common.py`, shared with the supervised learner); tested in `tests/test_train_selfplay.py`. `selfplay.window_positions` and `budget.train_samples_per_position` are set in the pilot.
+- **Decisions:**
+  - **Ingest on demand.** The learner reads the next inbox file only when the samples the ratio allows are used up, so every file's samples are trained before the next file counts. The first version ingested every waiting file at once; a test caught it jumping n_eval past several checkpoints (and past B) with no training in between. With workers ahead of the learner, that would count budget for data never trained on and break the fixed ratio at the end of a run. Now unread files wait in the inbox, a bounded queue (docs/distributed-system.md, section 5), and the backlog is logged.
+  - **Exactly-once:** ingested file names go in the checkpoint, in order. After a crash the learner returns to its last checkpoint and re-ingests later files, which is correct because the budget went back too.
+  - **Replay window:** the most recent `selfplay.window_positions` positions (default 500,000), dropped a whole file at a time. Positions are decoded once at ingest: input planes 0-19 are binary, so they're stored as 160 packed bytes plus the 50-move counter, and the legal-move mask is the stored policy indices. Sampling a batch needs no chess work. Batches are drawn uniformly with replacement, as in AlphaZero [AlphaZero-arXiv]. The window isn't saved; after a restart it's rebuilt from the newest ingested files still in the inbox, which is why files must stay until they've aged out of the window.
+  - **Targets:** policy = the root's visit distribution, value = z (CLAUDE.md, Experiment rules). The optimizer, learning-rate schedule (a function of n_eval / B), batch size, checkpoints and validation are the supervised learner's (#28), from the same code.
+  - **Weights:** a new version every `selfplay.publish_every_steps` steps (default 50) and at every checkpoint.
+  - **End of the run:** the checkpoint at B, then a `DONE` file (workers stop when they see it), then files arriving within `selfplay.drain_seconds` are recorded as discarded (#25).
+  - **Starting points:** resume from the run's `checkpoints/latest.pt` (including the supervised learner's state after it crossed p·B); branch from the trunk's checkpoint at p·B with `--branch-from` (#24, via `Budget.branch`); or, for condition 0, the shared initial weights. The learner refuses to start while the run is still in the supervised phase, and a file written for another condition is discarded, not counted.
+- **First end-to-end run (blowfish, Nov 28):** condition 0 from random weights, B = 2.4M, 2 workers at 25 simulations: 544 games in 17 files, ratio 0.98 against a target of 1.0, all 4 checkpoints, `DONE` written and both workers stopped on it, 2 late files (64 games) recorded as discarded, 22 weight versions, staleness at most 13 versions, median ingest lag 2 s. **Checkpoints land up to one file past their target** (e.g. 671k for the 600k target), because a file's evaluations count when it's ingested; in real runs a file is about 1.3M evaluations (128 games × 10k), a few percent of a B/100 interval. Elo curves use the actual n_eval, and the supervised switch points are unaffected.
+- **DataLoader timeout:** on the first launch the learner hung in its start-up validation after a DataLoader worker process died (intermittent; not reproduced in later launches). Both learners now give their DataLoaders a 600 s timeout, so a dead worker raises an error and the learner can be restarted from its checkpoint instead of hanging silently.
+- **Alternatives:** ingesting everything available (the bug above); saving the window in the checkpoint (hundreds of MB per save, instead of keeping files in the inbox); sampling recent positions more often than old ones (one more setting to tune and keep equal across conditions).
+
+## 32. Match runner: schedule, Elo fit, weak Stockfish opponents
+
+- **Date:** Nov 29, 2026 (Munisa)
+- **Status:** Proposed. Implemented in `evaluation/match_runner.py`; tested in `tests/test_match_runner.py`.
+- **Schedule:** every pair plays every opening twice with the colours swapped, with noise and temperature off (CLAUDE.md, Evaluation). Two modes: a round robin, or a gauntlet (`--anchors`) where each checkpoint plays a fixed reference pool but not the other checkpoints. A full round robin of about 30 checkpoints plus baselines would be about 22,000 games; a gauntlet grows linearly with the number of checkpoints. Games can be split over machines with `--shard I/N` into one shared results folder, and a rerun skips games already played.
+- **Openings:** until the opening book exists, 24 common human openings, 6-8 plies deep, hard-coded in the file. `--openings-file` takes one FEN per line, so the opening book can replace them without changing the code. Human openings are allowed here, since they're only used in evaluation (CLAUDE.md, Experiment rules).
+- **Elo fit:** written in Python instead of running BayesElo or Ordo, so there is nothing extra to install on the lab machines. It's the same model: maximum likelihood under E = 1 / (1 + 10^(-(R_i - R_j)/400)), with a draw scored as half a win, Random fixed at 0, and one virtual draw per pair that played (as in BayesElo) so that a player who wins every game gets a finite rating. 95% intervals come from 200 bootstrap resamples of the games. The fit recovers known ratings within 25 Elo on simulated games (test).
+- **Weak opponents:** Stockfish's node limit can't make it weak enough. It always finishes a minimal search of about 30 nodes, so 1, 10 and 100 nodes played at the same strength in a test round robin (480-486 Elo, overlapping intervals), with no players between Random (0) and Stockfish (about 480). Early checkpoints would fall in that gap. The proposed ladder adds Stockfish at 1 node that plays a random legal move 75%, 50% or 25% of the time (`sf:1:75`, `sf:1:50`, `sf:1:25`).
+- **Sanity check** (6 openings, 336 games, Stockfish 16 locally, 50 simulations): Random 0, an untrained 8 × 128 network 24 (-56 to 93), Material-MCTS 157 (87 to 229), sf:1:75 167, sf:1:50 301, sf:1:25 467, sf:1 684, sf:1000 938 (838 to 1017). The ladder comes out in the expected order with no gap above about 220 Elo. Rerun with Stockfish 19 on the lab machines before using the numbers.
+- **Alternatives:** Stockfish's "Skill Level" (CLAUDE.md prefers node limits for reproducibility); weaker opponents from material-MCTS at fewer simulations (only one more step on the ladder); BayesElo/Ordo (another binary to build and run; the same model).
 

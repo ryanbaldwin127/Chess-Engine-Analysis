@@ -185,6 +185,18 @@ def test_eval_count_matches_network_calls():
     assert search.evals < 200 + 1   # in the mate position, revisiting the mate costs nothing
 
 
+def test_evals_per_board_add_up():
+    counter = CountingEvaluator(UniformEvaluator())
+    search = BatchedMCTS(counter, settings(50))
+    boards = [chess.Board(), chess.Board(SCHOLAR), chess.Board(BACK_RANK_2)]
+    search.run(boards)
+    assert search.last_evals.sum() == search.evals == counter.boards
+    assert search.last_evals[0] == 51                 # no terminal positions reachable from the start
+    assert search.last_evals[1] < 51                  # revisiting the mate costs nothing
+    search.run(boards[:1])
+    assert search.last_evals.tolist() == [51] and search.evals == counter.boards
+
+
 def test_batched_equals_one_at_a_time():
     fens = [chess.STARTING_FEN, SCHOLAR, BACK_RANK_2, SCHOLAR_BLACK]
     together = BatchedMCTS(MaterialEvaluator(), settings(60)).run([chess.Board(f) for f in fens])

@@ -79,6 +79,18 @@ Add new sources here rather than in `decisions.md`, and point to them from decis
 **[CamUTTT]** Cam's notes from his Ultimate Tic-Tac-Toe AlphaZero project, which trained on the same fish machines. Private, not published.
 - The source of decisions #12–#20, the launch script design and the engineering gotchas in CLAUDE.md. Acknowledge it in the write-up rather than citing it.
 
+## Compute and scaling laws
+
+**[ScalingLaws]** J. Kaplan, S. McCandlish, T. Henighan, T. B. Brown, B. Chess, R. Child, S. Gray, A. Radford, J. Wu, D. Amodei. "Scaling Laws for Neural Language Models." arXiv:2001.08361, 2020. https://arxiv.org/abs/2001.08361 (two points checked against the paper by Ryan, Nov 28, 2026; authors and arXiv number from memory)
+- Estimates training compute as C ≈ 6NBS (N parameters, B batch size in tokens, S steps): about 6N FLOPs per token for a forward and backward pass. Inference costs about 2N per token, which is where our "a training sample ≈ 3 evaluations" ratio comes from (decision #1). Note that their B is the batch size, not our budget.
+- With a fixed compute budget, training a large model and stopping well short of convergence beats training a small model to convergence. This applies to transformer language models; whether it carries over to our small convolutional network is a caveat (decision #29).
+
+**[Chinchilla]** J. Hoffmann et al. "Training Compute-Optimal Large Language Models." arXiv:2203.15556, 2022. https://arxiv.org/abs/2203.15556 **Unverified.**
+- Revisits [ScalingLaws]: for a fixed compute budget, model size and training data should grow about equally, so the compute-optimal models are smaller and trained on more data than [ScalingLaws] suggested. Worth citing alongside it, so we don't present the 2020 rule as settled.
+
+**[ScalingBoardGames]** A. L. Jones. "Scaling Scaling Laws with Board Games." arXiv:2104.03113, 2021. https://arxiv.org/abs/2104.03113 **Unverified.**
+- Scaling laws for AlphaZero-style agents on the board game Hex, including a trade-off between training compute and search compute at play time. The closest scaling-law work to our setting (convolutional networks, MCTS, self-play), and relevant to the simulation counts in decision #27.
+
 ## Distributed training systems
 
 **[ApeX]** D. Horgan, J. Quan, D. Budden, G. Barth-Maron, M. Hessel, H. van Hasselt, D. Silver. "Distributed Prioritized Experience Replay." *ICLR*, 2018. arXiv:1803.00933. https://arxiv.org/abs/1803.00933

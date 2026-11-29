@@ -34,8 +34,9 @@ A position is terminal on checkmate, stalemate, insufficient material, the
 to the search.
 
 Budget. `evals` counts positions actually sent through the network, which is
-what self-play adds to n_eval (docs/decisions.md #1). Terminal positions are
-free. Each move's search starts from a fresh tree (no reuse), so the cost per
+what self-play adds to n_eval (docs/decisions.md #1), and `last_evals` splits the
+last run() call's count by board, so a worker can attribute evaluations to each
+game exactly. Terminal positions are free. Each move's search starts from a fresh tree (no reuse), so the cost per
 move is at most simulations + 1 evaluations.
 
 Typical self-play use:
@@ -145,9 +146,10 @@ class BatchedMCTS:
         self.settings = settings
         self.rng = np.random.default_rng(seed)
         self.evals = 0  # positions sent through the network, over this object's lifetime
+        self.last_evals = np.zeros(0, dtype=np.int64)  # per board, in the last run() call
 
     def _evaluate(self, boards) -> list[Node]:
-        self.evals += len(boards)
+        self.evals += len(boards)  # callers add to last_evals for the boards they send
         expansions, values = self.evaluator(boards)
         return [Node(moves, indices, prior, float(value))
                 for (moves, indices, prior), value in zip(expansions, values)]
@@ -161,6 +163,7 @@ class BatchedMCTS:
         s = self.settings
         if any(terminal_value(b) is not None for b in boards):
             raise ValueError("cannot search a finished position")
+        self.last_evals = np.ones(len(boards), dtype=np.int64)  # each root is one evaluation
         roots = self._evaluate(boards)
         if add_noise:
             for root in roots:
@@ -189,6 +192,7 @@ class BatchedMCTS:
                 self._pop(board, path)
 
             if pending:
+                self.last_evals[pending] += 1
                 for g, leaf in zip(pending, self._evaluate([boards[g] for g in pending])):
                     node, i = paths[g][-1]
                     node.children[i] = leaf
@@ -222,15 +226,17 @@ def _softmax(x: np.ndarray) -> np.ndarray:
 class NetworkEvaluator:
     """Priors and values from a ChessNet, in one forward pass per batch of boards."""
 
-    def __init__(self, model: torch.nn.Module, device: str | torch.device = "cpu"):
+    def __init__(self, model: torch.nn.Module, device: str | torch.device = "cpu", bf16: bool = False):
         self.model = model.to(device).eval()
-        self.device = device
+        self.device = torch.device(device)
+        self.bf16 = bf16 and self.device.type == "cuda"  # docs/decisions.md #12
 
     @torch.no_grad()
     def __call__(self, boards):
         legal = [legal_moves_and_indices(b) for b in boards]
         planes = torch.from_numpy(np.stack([board_to_planes(b) for b in boards])).to(self.device)
-        logits, values = self.model(planes)
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.bf16):
+            logits, values = self.model(planes)
         logits = logits.float().cpu().numpy()
         values = values.float().reshape(-1).cpu().numpy()
         # Softmax over the legal moves only: the same as masking illegal slots to -inf.

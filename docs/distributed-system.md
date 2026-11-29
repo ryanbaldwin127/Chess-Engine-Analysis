@@ -117,13 +117,13 @@ sequenceDiagram
 
 | Property | Mechanism | Status |
 |---|---|---|
-| **No reader sees a half-written file** | Write under a temporary name in the same directory, then rename. A rename within one directory replaces the file in a single step. | Decided (CLAUDE.md) |
-| **Each game file counts exactly once** | The learner's checkpoint stores the names of every file it has ingested, and file names are unique (host, process ID, sequence number). After a restart, the learner skips files already in that list. | Decided (#25) |
+| **No reader sees a half-written file** | Write under a temporary name in the same directory, then rename. A rename within one directory replaces the file in a single step. | Built (`chesszero/storage.py`; used by the learner and workers) |
+| **Each game file counts exactly once** | The learner's checkpoint stores the names of every file it has ingested, and file names are unique (host, process ID, sequence number). After a restart, the learner skips files already in that list. | Built (`training/train_selfplay.py`, #31) |
 | **The budget is counted in one place** | Only the learner holds a `Budget`. Self-play evaluations count when a file is ingested, not when it's generated, so work that never reached the model isn't counted. | Built (`budget.py`) |
 | **The training-to-data ratio doesn't depend on how many machines are free** | The learner trains at most `train_samples_per_position` samples per self-play position ingested, and waits for data when it's ahead. | Built (`selfplay_samples_allowed`) |
 | **Phases can't overlap** | Self-play files ingested during the supervised phase raise an error instead of being counted. | Built |
-| **Workers can come and go** | Workers hold no state. A killed worker loses at most its current batch, which was never counted. | Decided (CLAUDE.md) |
-| **The learner can crash and resume** | It restarts from its last checkpoint: weights, optimizer, budget and ingested-file list. | Decided |
+| **Workers can come and go** | Workers hold no state. A killed worker loses only its games in flight, which were never counted; each file's evaluation count covers exactly its own games. | Built (`training/selfplay_worker.py`, #30) |
+| **The learner can crash and resume** | It restarts from its last checkpoint: weights, optimizer, budget and ingested-file list; the replay window is rebuilt from the newest ingested files still in the inbox. | Built (#31; a test rolls back to an older checkpoint and checks every file counts once) |
 
 **Crash recovery and the inbox.** After a crash, the learner returns to its last
 checkpoint, so files ingested since then are no longer in its ingested list and get
@@ -174,8 +174,10 @@ don't correct for it, but we measure it.
 - **Backpressure on workers.** The learner already waits when it's ahead of the
   data. The opposite case, workers outpacing the learner, makes the inbox grow and
   the data grow staler. Workers could pause while the inbox holds more than a set
-  number of unread files. The learner would then ingest files only as it needs
-  them, so the inbox acts as a bounded queue.
+  number of unread files. **Built (#31):** the learner ingests files only as it needs
+  them (when the train-to-data ratio has used up the data so far), so the inbox acts
+  as a queue and n_eval never counts data that won't be trained on; the backlog is
+  logged. Pausing workers when the backlog is large is still proposed.
 
 ## 6. What we measure
 
@@ -215,9 +217,8 @@ log (decision #25).
 
 ## 8. Open items
 
-- Game file format and naming: decided in principle (batched, atomic, unique
-  names, metadata from #25), but the exact format isn't fixed yet.
-- How often the learner publishes weights, and how weight versions are numbered.
+- Game file format and naming: **built** (decision #30): Parquet, one row per position, metadata in the file, names `<host>-<pid>-<start time>-<sequence>.parquet`.
+- How often the learner publishes weights, and how weight versions are numbered: **built** (#31): every `selfplay.publish_every_steps` gradient steps (default 50) and at every checkpoint; versions count up by one per publication, continuing from the supervised learner's.
 - Whether to enforce a staleness bound or worker backpressure (section 5).
 - **Archive of self-play games (proposed).** Keep a small, useful sample rather
   than every game:
