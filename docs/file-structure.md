@@ -25,8 +25,9 @@ chess-zero/
 │
 ├── training/
 │   ├── train_supervised.py # supervised learner: human rows until n_eval >= p * B (#28)
+│   ├── learner_common.py   # run directory, checkpoints, weights, validation (both learners)
 │   ├── selfplay_worker.py  # self-play games with the latest weights -> inbox/ game files (#30)
-│   ├── train_selfplay.py
+│   ├── train_selfplay.py   # self-play learner: ingest game files, train, publish weights (#31)
 │   ├── run_condition.py    # runs one condition: supervised → switch → self-play → stop at budget
 │   └── launch_workers.sh   # start workers on each machine with CUDA_VISIBLE_DEVICES
 │
