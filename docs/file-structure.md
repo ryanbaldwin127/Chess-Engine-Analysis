@@ -26,6 +26,7 @@ chess-zero/
 ├── training/
 │   ├── train_supervised.py # supervised learner: human rows until n_eval >= p * B (#28)
 │   ├── learner_common.py   # run directory, checkpoints, weights, validation (both learners)
+│   ├── launch.py           # start/status/stop a whole run in tmux across the fish machines (#32)
 │   ├── selfplay_worker.py  # self-play games with the latest weights -> inbox/ game files (#30)
 │   ├── train_selfplay.py   # self-play learner: ingest game files, train, publish weights (#31)
 │   ├── run_condition.py    # runs one condition: supervised → switch → self-play → stop at budget
@@ -39,7 +40,7 @@ chess-zero/
 │   └── opening_analysis.py
 │
 ├── experiments/
-│   ├── pilot.py            # measure throughput, set the budget
+│   ├── pilot.py            # plan a run: machines and hours -> B, workers per condition, forecast (#32)
 │   └── scaling_test.py     # 1, 2, 5, 10 machines
 │
 ├── analysis/
@@ -47,6 +48,7 @@ chess-zero/
 │   ├── data_stats.py       # summarize the human-game data into results/data_stats_<month>.json
 │   ├── pipeline_figures.ipynb  # data-pipeline figures and counts table -> figures/pipeline/
 │   ├── mcts_figures.ipynb  # how the search works, noise, temperature, throughput -> figures/mcts/
+│   ├── training_curves.ipynb  # a run's validation, losses, self-play games, system metrics -> figures/training/
 │   └── train_demo_net.py   # 10-minute small network for the MCTS figures (not the real learner)
 │
 ├── results/
