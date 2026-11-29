@@ -15,9 +15,12 @@ so they stay small (CLAUDE.md, Architecture):
      "version": int, "n_eval": int}
 """
 
+import errno
+import io
 import json
 import os
 import socket
+import time
 from pathlib import Path
 
 import torch
@@ -84,11 +87,31 @@ def save_weights(model: torch.nn.Module, network: dict, version: int, n_eval: in
                        "n_eval": int(n_eval)}, path)
 
 
+def read_bytes_nfs(path, attempts: int = 5, delay: float = 0.5) -> bytes:
+    """Read a whole file that another machine may replace at any moment.
+
+    On NFS, a file one machine has open can be replaced (renamed over) by another;
+    the server then drops the old copy and the reader gets ESTALE ("Stale file
+    handle"). Seen on the pilot, Nov 28: a worker reading weights/latest.pt while the
+    learner published a new version. Reading the whole file at once keeps the window
+    short, and reopening gets the new version. Other errors, or ESTALE that persists,
+    are raised: never swallowed (CLAUDE.md, File hand-off rules).
+    """
+    for attempt in range(attempts):
+        try:
+            return Path(path).read_bytes()
+        except OSError as e:
+            if e.errno != errno.ESTALE or attempt == attempts - 1:
+                raise
+            time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
 def load_weights(path, device: str | torch.device = "cpu"):
     """Rebuild the network from a weights file. Returns (model in eval mode, the file's metadata)."""
     from chesszero.model import ChessNet
 
-    blob = torch.load(path, map_location="cpu", weights_only=True)
+    blob = torch.load(io.BytesIO(read_bytes_nfs(path)), map_location="cpu", weights_only=True)
     net = blob["network"]
     model = ChessNet(net["residual_blocks"], net["filters"], tower=net.get("tower", "residual"))
     model.load_state_dict(blob["model"])
