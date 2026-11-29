@@ -117,12 +117,12 @@ sequenceDiagram
 
 | Property | Mechanism | Status |
 |---|---|---|
-| **No reader sees a half-written file** | Write under a temporary name in the same directory, then rename. A rename within one directory replaces the file in a single step. | Decided (CLAUDE.md) |
+| **No reader sees a half-written file** | Write under a temporary name in the same directory, then rename. A rename within one directory replaces the file in a single step. | Built (`chesszero/storage.py`; used by the learner and workers) |
 | **Each game file counts exactly once** | The learner's checkpoint stores the names of every file it has ingested, and file names are unique (host, process ID, sequence number). After a restart, the learner skips files already in that list. | Decided (#25) |
 | **The budget is counted in one place** | Only the learner holds a `Budget`. Self-play evaluations count when a file is ingested, not when it's generated, so work that never reached the model isn't counted. | Built (`budget.py`) |
 | **The training-to-data ratio doesn't depend on how many machines are free** | The learner trains at most `train_samples_per_position` samples per self-play position ingested, and waits for data when it's ahead. | Built (`selfplay_samples_allowed`) |
 | **Phases can't overlap** | Self-play files ingested during the supervised phase raise an error instead of being counted. | Built |
-| **Workers can come and go** | Workers hold no state. A killed worker loses at most its current batch, which was never counted. | Decided (CLAUDE.md) |
+| **Workers can come and go** | Workers hold no state. A killed worker loses only its games in flight, which were never counted; each file's evaluation count covers exactly its own games. | Built (`training/selfplay_worker.py`, #30) |
 | **The learner can crash and resume** | It restarts from its last checkpoint: weights, optimizer, budget and ingested-file list. | Decided |
 
 **Crash recovery and the inbox.** After a crash, the learner returns to its last
@@ -215,8 +215,7 @@ log (decision #25).
 
 ## 8. Open items
 
-- Game file format and naming: decided in principle (batched, atomic, unique
-  names, metadata from #25), but the exact format isn't fixed yet.
+- Game file format and naming: **built** (decision #30): Parquet, one row per position, metadata in the file, names `<host>-<pid>-<start time>-<sequence>.parquet`.
 - How often the learner publishes weights, and how weight versions are numbered.
 - Whether to enforce a staleness bound or worker backpressure (section 5).
 - **Archive of self-play games (proposed).** Keep a small, useful sample rather

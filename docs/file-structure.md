@@ -14,7 +14,8 @@ chess-zero/
 │   ├── game.py             # play two players, draw rules, move cap, save PGN
 │   ├── dataset.py          # PyTorch Dataset streaming Parquet shards from the shared folder
 │   ├── budget.py           # network-evaluation counter, phase switch, checkpoint timing
-│   └── storage.py          # HDFS helpers: atomic write/rename, save/load checkpoints
+│   ├── schedule.py         # learning rate as a function of n_eval / B (#19, #28)
+│   └── storage.py          # shared-folder files: atomic writes, weights files, JSONL logs
 │
 ├── pipeline/               # Spark jobs
 │   ├── chunk_pgn.py        # split a month's PGN into chunks on HDFS
@@ -23,8 +24,8 @@ chess-zero/
 │   └── opening_book.py     # (position, move) counts for the first 10–15 plies
 │
 ├── training/
-│   ├── train_supervised.py
-│   ├── selfplay_worker.py
+│   ├── train_supervised.py # supervised learner: human rows until n_eval >= p * B (#28)
+│   ├── selfplay_worker.py  # self-play games with the latest weights -> inbox/ game files (#30)
 │   ├── train_selfplay.py
 │   ├── run_condition.py    # runs one condition: supervised → switch → self-play → stop at budget
 │   └── launch_workers.sh   # start workers on each machine with CUDA_VISIBLE_DEVICES
