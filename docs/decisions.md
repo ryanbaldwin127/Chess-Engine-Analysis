@@ -45,6 +45,7 @@ from [references.md](references.md).
 | 30 | [Self-play worker: continuous games, game file format](#30-self-play-worker-continuous-games-game-file-format) | Decided |
 | 31 | [Self-play learner: ingest on demand, replay window, starting points](#31-self-play-learner-ingest-on-demand-replay-window-starting-points) | Decided (window size open) |
 | 32 | [Planning and launching a run; the proposed final plan](#32-planning-and-launching-a-run-the-proposed-final-plan) | Open (final plan after the pilot) |
+| 33 | [Match runner: schedule, Elo fit, weak Stockfish opponents](#33-match-runner-schedule-elo-fit-weak-stockfish-opponents) | Proposed (Munisa) |
 
 ---
 
@@ -444,3 +445,15 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
 - **Starting values the pilot should sanity-check:** ratio 4 samples per position (training is then about 12 of the ~112 evaluations per position, so it hardly changes the number of games); 100 simulations (#18); a replay window of 500,000 positions (#31).
 - **Alternatives:** five separate supervised runs (1.5·B more supervised compute, #24); fixed machine assignment per condition (simpler, but uneven finish times); reassigning machines when a condition finishes (better use of the trunk's machine after 27 hours, but more to manage by hand).
 - **Possible follow-up, only if the pilot shows conditions still improving at B:** when a condition finishes, its workers (and the trunk's machine, once the trunk is done) join the unfinished condition furthest behind. Worth roughly 8-10% more B in the 48-hour plan (about 130 of 1,500 worker-hours are idle at the end). Not built: the final run should use code the pilot exercised. Halving the simulations (doubling the games) needs no new code and may matter more for condition 0.
+
+## 33. Match runner: schedule, Elo fit, weak Stockfish opponents
+
+- **Date:** Nov 29, 2026 (Munisa)
+- **Status:** Proposed. Implemented in `evaluation/match_runner.py`; tested in `tests/test_match_runner.py`.
+- **Schedule:** every pair plays every opening twice with the colours swapped, with noise and temperature off (CLAUDE.md, Evaluation). Two modes: a round robin, or a gauntlet (`--anchors`) where each checkpoint plays a fixed reference pool but not the other checkpoints. A full round robin of about 30 checkpoints plus baselines would be about 22,000 games; a gauntlet grows linearly with the number of checkpoints. Games can be split over machines with `--shard I/N` into one shared results folder, and a rerun skips games already played.
+- **Openings:** until the opening book exists, 24 common human openings, 6-8 plies deep, hard-coded in the file. `--openings-file` takes one FEN per line, so the opening book can replace them without changing the code. Human openings are allowed here, since they're only used in evaluation (CLAUDE.md, Experiment rules).
+- **Elo fit:** written in Python instead of running BayesElo or Ordo, so there is nothing extra to install on the lab machines. It's the same model: maximum likelihood under E = 1 / (1 + 10^(-(R_i - R_j)/400)), with a draw scored as half a win, Random fixed at 0, and one virtual draw per pair that played (as in BayesElo) so that a player who wins every game gets a finite rating. 95% intervals come from 200 bootstrap resamples of the games. The fit recovers known ratings within 25 Elo on simulated games (test).
+- **Weak opponents:** Stockfish's node limit can't make it weak enough. It always finishes a minimal search of about 30 nodes, so 1, 10 and 100 nodes played at the same strength in a test round robin (480-486 Elo, overlapping intervals), with no players between Random (0) and Stockfish (about 480). Early checkpoints would fall in that gap. The proposed ladder adds Stockfish at 1 node that plays a random legal move 75%, 50% or 25% of the time (`sf:1:75`, `sf:1:50`, `sf:1:25`).
+- **Sanity check** (6 openings, 336 games, Stockfish 16 locally, 50 simulations): Random 0, an untrained 8 × 128 network 24 (-56 to 93), Material-MCTS 157 (87 to 229), sf:1:75 167, sf:1:50 301, sf:1:25 467, sf:1 684, sf:1000 938 (838 to 1017). The ladder comes out in the expected order with no gap above about 220 Elo. Rerun with Stockfish 19 on the lab machines before using the numbers.
+- **Alternatives:** Stockfish's "Skill Level" (CLAUDE.md prefers node limits for reproducibility); weaker opponents from material-MCTS at fewer simulations (only one more step on the ladder); BayesElo/Ordo (another binary to build and run; the same model).
+
