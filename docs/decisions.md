@@ -43,6 +43,7 @@ from [references.md](references.md).
 | 28 | [The supervised learner: optimizer, schedule, checkpoints](#28-the-supervised-learner-optimizer-schedule-checkpoints) | Decided (values confirmed in the pilot) |
 | 29 | [Network size is fixed, not compute-optimal](#29-network-size-is-fixed-not-compute-optimal) | Open (write-up caveat; optional side run) |
 | 30 | [Self-play worker: continuous games, game file format](#30-self-play-worker-continuous-games-game-file-format) | Decided |
+| 31 | [Self-play learner: ingest on demand, replay window, starting points](#31-self-play-learner-ingest-on-demand-replay-window-starting-points) | Decided (window size open) |
 
 ---
 
@@ -402,4 +403,20 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
   - 4 workers on one GPU: about **19,900 per second in total** (about 5,000 each), so close to linear again.
   - 832 games: median 78 plies, about 10,000 evaluations per game (99.6 per position), 98% ended in checkmate (this weak, sampled play rarely reaches the move cap). Files are about 100 bytes per position (0.27 MB per 32 games), so inbox space isn't a concern.
 - **Alternatives:** fixed batches (simpler, wasted GPU time at the end of every batch); one file per game (too many small files on NFS, CLAUDE.md); storing planes instead of FENs (about 1,300 bytes per position instead of about 60, and the learner decodes FENs fast enough, #28).
+
+## 31. Self-play learner: ingest on demand, replay window, starting points
+
+- **Date:** Nov 28, 2026
+- **Status:** Decided. Implemented in `training/train_selfplay.py` (with `training/learner_common.py`, shared with the supervised learner); tested in `tests/test_train_selfplay.py`. `selfplay.window_positions` and `budget.train_samples_per_position` are set in the pilot.
+- **Decisions:**
+  - **Ingest on demand.** The learner reads the next inbox file only when the samples the ratio allows are used up, so every file's samples are trained before the next file counts. The first version ingested every waiting file at once; a test caught it jumping n_eval past several checkpoints (and past B) with no training in between. With workers ahead of the learner, that would count budget for data never trained on and break the fixed ratio at the end of a run. Now unread files wait in the inbox, a bounded queue (docs/distributed-system.md, section 5), and the backlog is logged.
+  - **Exactly-once:** ingested file names go in the checkpoint, in order. After a crash the learner returns to its last checkpoint and re-ingests later files, which is correct because the budget went back too.
+  - **Replay window:** the most recent `selfplay.window_positions` positions (default 500,000), dropped a whole file at a time. Positions are decoded once at ingest: input planes 0-19 are binary, so they're stored as 160 packed bytes plus the 50-move counter, and the legal-move mask is the stored policy indices. Sampling a batch needs no chess work. Batches are drawn uniformly with replacement, as in AlphaZero [AlphaZero-arXiv]. The window isn't saved; after a restart it's rebuilt from the newest ingested files still in the inbox, which is why files must stay until they've aged out of the window.
+  - **Targets:** policy = the root's visit distribution, value = z (CLAUDE.md, Experiment rules). The optimizer, learning-rate schedule (a function of n_eval / B), batch size, checkpoints and validation are the supervised learner's (#28), from the same code.
+  - **Weights:** a new version every `selfplay.publish_every_steps` steps (default 50) and at every checkpoint.
+  - **End of the run:** the checkpoint at B, then a `DONE` file (workers stop when they see it), then files arriving within `selfplay.drain_seconds` are recorded as discarded (#25).
+  - **Starting points:** resume from the run's `checkpoints/latest.pt` (including the supervised learner's state after it crossed p·B); branch from the trunk's checkpoint at p·B with `--branch-from` (#24, via `Budget.branch`); or, for condition 0, the shared initial weights. The learner refuses to start while the run is still in the supervised phase, and a file written for another condition is discarded, not counted.
+- **First end-to-end run (blowfish, Nov 28):** condition 0 from random weights, B = 2.4M, 2 workers at 25 simulations: 544 games in 17 files, ratio 0.98 against a target of 1.0, all 4 checkpoints, `DONE` written and both workers stopped on it, 2 late files (64 games) recorded as discarded, 22 weight versions, staleness at most 13 versions, median ingest lag 2 s. **Checkpoints land up to one file past their target** (e.g. 671k for the 600k target), because a file's evaluations count when it's ingested; in real runs a file is about 1.3M evaluations (128 games × 10k), a few percent of a B/100 interval. Elo curves use the actual n_eval, and the supervised switch points are unaffected.
+- **DataLoader timeout:** on the first launch the learner hung in its start-up validation after a DataLoader worker process died (intermittent; not reproduced in later launches). Both learners now give their DataLoaders a 600 s timeout, so a dead worker raises an error and the learner can be restarted from its checkpoint instead of hanging silently.
+- **Alternatives:** ingesting everything available (the bug above); saving the window in the checkpoint (hundreds of MB per save, instead of keeping files in the inbox); sampling recent positions more often than old ones (one more setting to tune and keep equal across conditions).
 

@@ -37,6 +37,7 @@ We train AlphaZero-style chess models (small ResNet + MCTS) and test **how much 
 - **MCTS:** `chesszero/mcts.py` (batched PUCT search, network/uniform/material evaluators) and `MCTSPlayer` are written and tested (`docs/decisions.md` #26). About 6,600 evals/s per worker process; several processes per GPU scale almost linearly. The real `ResidualTower` is written (8 × 128, 2.56M parameters).
 - **Supervised learner:** `training/train_supervised.py` is written and tested (`docs/decisions.md` #28): budget counting, checkpoints at fixed n_eval values, resume, the n_eval / B learning-rate schedule. R_sup with the real network: about 30,000 samples/s on one fish GPU (bf16), GPU-bound.
 - **Self-play worker:** `training/selfplay_worker.py` is written and tested (`docs/decisions.md` #30): continuous games, Parquet game files with exact evaluation counts and per-position weight versions.
+- **Self-play learner:** `training/train_selfplay.py` is written and tested (`docs/decisions.md` #31): exactly-once ingest on demand, replay window, publishing weights, branching from the trunk, `DONE` at B.
 - Everything else is still to build. The **chess core** (`encoding.py`, `players.py`, `game.py`) comes first because everything imports it.
 
 ## Experiment rules

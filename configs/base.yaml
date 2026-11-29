@@ -16,6 +16,11 @@ selfplay:
   games_per_file: 128        # finished games per inbox file; weights reload between files
   max_plies: 300             # move cap, scored as a draw (chesszero/game.py)
   weights_poll_seconds: 10   # how often to look for weights/latest.pt before the first version exists
+  # training/train_selfplay.py (docs/decisions.md #31)
+  window_positions: 500000   # replay window: the most recent self-play positions the learner samples from
+  publish_every_steps: 50    # gradient steps between new weights versions (and inbox scans)
+  inbox_poll_seconds: 5      # how often the learner looks for new files when it's waiting for data
+  drain_seconds: 60          # after B is spent, how long to wait for late files to record as discarded
 
 budget:
   network_evaluations: null  # B, set from experiments/pilot.py
