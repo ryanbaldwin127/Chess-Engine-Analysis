@@ -15,9 +15,8 @@ Loss: policy_value_loss (masked policy cross-entropy + value MSE), shared by the
 supervised and self-play learners. L2 regularization comes from the optimizer's
 weight_decay.
 
-Munisa owns ResidualBlock and ResidualTower. Until they're written, pass
-tower="stand_in" to get a plain convolution stack with the same input and
-output shapes, so everything else can be built and tested.
+tower="stand_in" gives a plain two-layer convolution stack with the same input
+and output shapes, for quick tests; real runs use the residual tower.
 """
 
 import torch
@@ -36,7 +35,7 @@ def conv_bn(in_channels, out_channels, kernel_size):
 
 
 # ---------------------------------------------------------------------------
-# Tower: Munisa
+# Tower
 # ---------------------------------------------------------------------------
 
 class ResidualBlock(nn.Module):
@@ -54,10 +53,13 @@ class ResidualBlock(nn.Module):
 
     def __init__(self, filters: int):
         super().__init__()
-        raise NotImplementedError("Munisa: ResidualBlock")
+        self.conv1 = conv_bn(filters, filters, 3)
+        self.conv2 = conv_bn(filters, filters, 3)
 
     def forward(self, x):
-        raise NotImplementedError
+        y = F.relu(self.conv1(x))
+        y = self.conv2(y)
+        return F.relu(y + x)
 
 
 class ResidualTower(nn.Module):
@@ -65,10 +67,10 @@ class ResidualTower(nn.Module):
 
     def __init__(self, blocks: int, filters: int):
         super().__init__()
-        raise NotImplementedError("Munisa: ResidualTower")
+        self.blocks = nn.Sequential(*(ResidualBlock(filters) for _ in range(blocks)))
 
     def forward(self, x):
-        raise NotImplementedError
+        return self.blocks(x)
 
 
 # ---------------------------------------------------------------------------
