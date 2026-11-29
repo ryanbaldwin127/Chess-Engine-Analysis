@@ -1,0 +1,20 @@
+{
+  "machine": "blowfish, NVIDIA RTX 4000 Ada",
+  "date": "2026-11-28",
+  "network": "temporary 8 x 128 residual tower (benchmark script; model.py's ResidualTower was still a stub)",
+  "simulations_per_move": 100,
+  "note": "Evaluations per second, counting positions sent through the network (BatchedMCTS.evals). Timings of the parts were measured separately, so they don't add up exactly to the whole step.",
+  "games_per_worker": {"32": 4859, "128": 6617, "256": 6520},
+  "processes_per_gpu": {
+    "1": [6217],
+    "4": [6305, 6292, 6181, 6231],
+    "8": [5931, 5814, 5868, 5919, 5969, 5892, 5889, 5887]
+  },
+  "ms_per_batch_of_128": {
+    "legal moves and indices": 7.3,
+    "tree (select, back up)": 6.4,
+    "encode input planes": 2.0,
+    "network forward pass": 2.1
+  },
+  "ms_per_batch_note": "tree time = 33% of a 19.3 ms step (128 games at 6,617 evals/s); the other three were timed alone."
+}
