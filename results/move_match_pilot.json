@@ -1,0 +1,377 @@
+{
+  "Random": {
+    "spec": "random",
+    "positions": 20000,
+    "top1": 0.06595112836915391,
+    "stderr": 0.0008692470474033967,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.07495744875437671
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.06373063427151057
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.058259690872181
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.0533291859601979
+      }
+    },
+    "seconds": 2.4
+  },
+  "Stockfish-nodes1": {
+    "spec": "sf:1",
+    "positions": 20000,
+    "top1": 0.37335,
+    "stderr": 0.003420317792792094,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.3548541367766619
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.37782096965770434
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.3891435464414958
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.40186915887850466
+      }
+    },
+    "seconds": 2.9
+  },
+  "Stockfish-nodes10": {
+    "spec": "sf:10",
+    "positions": 20000,
+    "top1": 0.3729,
+    "stderr": 0.003419483022798499,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.35357882990594613
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.3770651117589893
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.3898673100120627
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.411214953271028
+      }
+    },
+    "seconds": 1.9
+  },
+  "Stockfish-nodes100": {
+    "spec": "sf:100",
+    "positions": 20000,
+    "top1": 0.38035,
+    "stderr": 0.003432897189569724,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.3582018173122908
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.3819241982507289
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.40675512665862484
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.42679127725856697
+      }
+    },
+    "seconds": 2.2
+  },
+  "Stockfish-nodes1000": {
+    "spec": "sf:1000",
+    "positions": 20000,
+    "top1": 0.38065,
+    "stderr": 0.0034334193296791855,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.3589988841064881
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.37933268545513443
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.4120627261761158
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.43613707165109034
+      }
+    },
+    "seconds": 4.6
+  },
+  "Stockfish-nodes10000": {
+    "spec": "sf:10000",
+    "positions": 20000,
+    "top1": 0.3956,
+    "stderr": 0.0034576913947732633,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.3790849673202614
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.3907785336356765
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.42774427020506633
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.4423676012461059
+      }
+    },
+    "seconds": 27.5
+  },
+  "Stockfish-nodes100000": {
+    "spec": "sf:100000",
+    "positions": 20000,
+    "top1": 0.4059,
+    "stderr": 0.0034724432886830067,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.3841861948031245
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.4051398337112623
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.4361881785283474
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.46105919003115264
+      }
+    },
+    "seconds": 246.2
+  },
+  "Material-MCTS": {
+    "spec": "material",
+    "positions": 20000,
+    "top1": 0.2058,
+    "stderr": 0.0028587981104533796,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.2255699027578511
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.20321779505452975
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.18528347406513873
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.1588785046728972
+      }
+    },
+    "seconds": 26.6
+  },
+  "policy:condition_100/n_eval_000000120000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/pilot/condition_100/weights/n_eval_000000120000000.pt",
+    "positions": 20000,
+    "top1": 0.52035,
+    "stderr": 0.00353269272239938,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.5172963494340825
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.5222978080120937
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.5223160434258143
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.4984423676012461
+      }
+    },
+    "seconds": 15.4
+  },
+  "policy:condition_75/n_eval_000000120000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/pilot/condition_75/weights/n_eval_000000120000000.pt",
+    "positions": 20000,
+    "top1": 0.4939,
+    "stderr": 0.0035353591667922376,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.47983421010680694
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.5013497462477055
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.4972255729794934
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.5109034267912772
+      }
+    },
+    "seconds": 12.4
+  },
+  "policy:condition_50/n_eval_000000120000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/pilot/condition_50/weights/n_eval_000000120000000.pt",
+    "positions": 20000,
+    "top1": 0.4752,
+    "stderr": 0.003531270521154487,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.47218236888251236
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.4802937047835007
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.4706875753920386
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.4454828660436137
+      }
+    },
+    "seconds": 12.4
+  },
+  "policy:condition_25/n_eval_000000120000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/pilot/condition_25/weights/n_eval_000000120000000.pt",
+    "positions": 20000,
+    "top1": 0.44885,
+    "stderr": 0.003517072982626072,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.45018332536266537
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.44930353093618397
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.44728588661037394
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.42990654205607476
+      }
+    },
+    "seconds": 12.5
+  },
+  "policy:condition_0/n_eval_000000120000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/pilot/condition_0/weights/n_eval_000000120000000.pt",
+    "positions": 20000,
+    "top1": 0.1227,
+    "stderr": 0.002320022548431645,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.13040012753068708
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.12504049238743117
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.10639324487334137
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.11526479750778816
+      }
+    },
+    "seconds": 12.4
+  },
+  "ckpt:condition_100/n_eval_000000120000000": {
+    "spec": "ckpt:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/pilot/condition_100/weights/n_eval_000000120000000.pt",
+    "positions": 20000,
+    "top1": 0.517,
+    "stderr": 0.003533578116968045,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.5018332536266539
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.5178706403196199
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.5372738238841979
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.5264797507788161
+      }
+    },
+    "seconds": 1047.1
+  },
+  "ckpt:condition_0/n_eval_000000120000000": {
+    "spec": "ckpt:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/pilot/condition_0/weights/n_eval_000000120000000.pt",
+    "positions": 20000,
+    "top1": 0.1201,
+    "stderr": 0.0022987091384481764,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.12338593974175036
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.12223302019220386
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.1097708082026538
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.1277258566978193
+      }
+    },
+    "seconds": 1063.5
+  }
+}
