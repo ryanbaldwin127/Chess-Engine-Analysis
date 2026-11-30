@@ -38,6 +38,7 @@ We train AlphaZero-style chess models (small ResNet + MCTS) and test **how much 
 - **Supervised learner:** `training/train_supervised.py` is written and tested (`docs/decisions.md` #28): budget counting, checkpoints at fixed n_eval values, resume, the n_eval / B learning-rate schedule. R_sup with the real network: about 30,000 samples/s on one fish GPU (bf16), GPU-bound.
 - **Self-play worker:** `training/selfplay_worker.py` is written and tested (`docs/decisions.md` #30): continuous games, Parquet game files with exact evaluation counts and per-position weight versions.
 - **Self-play learner:** `training/train_selfplay.py` is written and tested (`docs/decisions.md` #31): exactly-once ingest on demand, replay window, publishing weights, branching from the trunk, `DONE` at B.
+- **Planning and launching:** `experiments/pilot.py` (machines and hours -> B) and `training/launch.py` (start/status/stop a run in tmux). Pilot rehearsal started Nov 28 on blowfish, barracuda and dorado; proposed final plan: 8 machines, 48 h, B ≈ 8.7e9 (`docs/decisions.md` #32).
 - Everything else is still to build. The **chess core** (`encoding.py`, `players.py`, `game.py`) comes first because everything imports it.
 
 ## Experiment rules

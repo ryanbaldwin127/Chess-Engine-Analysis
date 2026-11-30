@@ -186,3 +186,33 @@ def test_atomic_save_replaces_in_one_step(tmp_path):
     atomic_torch_save({"a": 2}, path)
     assert torch.load(path)["a"] == 2
     assert [p.name for p in tmp_path.iterdir()] == ["x.pt"]
+
+
+def test_weights_load_retries_a_stale_nfs_handle(tmp_path, monkeypatch):
+    import errno
+    from pathlib import Path
+
+    from chesszero.model import ChessNet
+    from chesszero.storage import save_weights
+    net = {"residual_blocks": 1, "filters": 8, "tower": "stand_in"}
+    save_weights(ChessNet(1, 8, tower="stand_in"), net, 3, 0, tmp_path / "w.pt")
+    real, calls = Path.read_bytes, {"n": 0}
+
+    def flaky(self):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise OSError(errno.ESTALE, "Stale file handle")
+        return real(self)
+
+    monkeypatch.setattr(Path, "read_bytes", flaky)
+    _, meta = load_weights(tmp_path / "w.pt")
+    assert meta["version"] == 3 and calls["n"] == 2
+
+    def always(self):
+        raise OSError(errno.ESTALE, "Stale file handle")
+
+    monkeypatch.setattr(Path, "read_bytes", always)
+    monkeypatch.setattr("chesszero.storage.time.sleep", lambda s: None)
+    with pytest.raises(OSError):
+        load_weights(tmp_path / "w.pt")
+

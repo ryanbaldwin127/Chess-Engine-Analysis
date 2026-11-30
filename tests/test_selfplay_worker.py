@@ -1,6 +1,8 @@
 """Tests for training/selfplay_worker.py: tiny network on the CPU, short games."""
 
 import json
+import threading
+import time
 
 import chess
 import numpy as np
@@ -115,7 +117,44 @@ def test_reloads_newer_weights_between_files(run_dir):
 def test_done_marker_stops_the_worker(run_dir):
     (run_dir / "DONE").touch()
     summary = work(run_dir)
-    assert summary["stopped"] == "run done" and summary["files"] == 1
+    assert summary["stopped"] == "run done" and summary["files"] <= 1   # no full file after DONE
+    assert all(read(p)[1]["flush"] == "run done" for p in files(run_dir))
+
+
+def later(seconds, action):
+    timer = threading.Timer(seconds, action)
+    timer.start()
+    return timer
+
+
+def test_done_mid_file_stops_within_seconds_and_keeps_finished_games(run_dir):
+    cfg = config()
+    cfg["selfplay"]["games_per_file"] = 10_000            # a file would never fill
+    later(2.0, lambda: (run_dir / "DONE").touch())
+    t0 = time.time()
+    summary = run_worker(cfg, run_dir, device="cpu", seed=0, quiet=True)
+    assert summary["stopped"] == "run done" and time.time() - t0 < 30
+    [path] = files(run_dir)
+    table, info = read(path)
+    assert info["flush"] == "run done" and 0 < info["games"] < 10_000
+    assert info["plies"] == table.num_rows == sum(g["plies"] for g in info["games_info"])
+    assert set(table.column("game").to_pylist()) == set(range(info["games"]))   # only complete games
+
+
+def test_signal_writes_finished_games_as_a_short_file(run_dir):
+    cfg = config()
+    cfg["selfplay"]["games_per_file"] = 10_000
+    stop = threading.Event()
+    later(2.0, stop.set)
+    summary = run_worker(cfg, run_dir, device="cpu", seed=0, quiet=True, stop=stop)
+    assert summary["stopped"] == "signal"
+    infos = [read(p)[1] for p in files(run_dir)]
+    assert [i["flush"] for i in infos] == ["signal"] and infos[0]["games"] == summary["games"] > 0
+
+
+def test_full_files_are_not_flagged(run_dir):
+    work(run_dir, max_files=1)
+    assert read(files(run_dir)[0])[1]["flush"] is None
 
 
 def test_waits_for_weights_then_gives_up(tmp_path):
@@ -137,3 +176,57 @@ def test_different_seeds_play_different_games(run_dir, tmp_path):
     work(other, max_files=1, seed=2)
     moves = lambda d: [g["moves"] for g in read(files(d)[0])[1]["games_info"]]
     assert moves(run_dir) != moves(other)
+
+
+def test_waiting_worker_plays_for_the_fallback_then_switches(tmp_path):
+    own, fallback = tmp_path / "c25", tmp_path / "c0"
+    publish(fallback, 7)                       # condition 0 is running; condition 25 has no weights yet
+    cfg = config()
+    cfg["condition"] = 25
+
+    def own_weights_appear(path, info):
+        if info["file_sequence"] == 0:
+            publish(own, 1)
+
+    summary = run_worker(cfg, own, device="cpu", seed=0, max_files=3, quiet=True, on_file=own_weights_appear,
+                         fallback_run_dir=fallback, fallback_condition=0)
+    assert summary["fallback_files"] == 1 and summary["files"] == 3
+    fb = [read(p)[1] for p in files(fallback)]
+    mine = [read(p)[1] for p in files(own)]
+    assert [i["condition"] for i in fb] == [0] and fb[0]["weights_version_max"] == 7
+    assert len(mine) == 2 and all(i["condition"] == 25 and i["weights_version_min"] == 1 for i in mine)
+
+
+def test_fallback_ignored_when_own_weights_exist_or_fallback_is_done(tmp_path):
+    own, fallback = tmp_path / "c25", tmp_path / "c0"
+    publish(own, 1)
+    publish(fallback, 7)
+    cfg = config()
+    cfg["condition"] = 25
+    run_worker(cfg, own, device="cpu", seed=0, max_files=1, quiet=True, fallback_run_dir=fallback)
+    assert len(files(own)) == 1 and not files(fallback)
+
+    other = tmp_path / "c50"
+    (fallback / "DONE").touch()
+    cfg["condition"] = 50
+    with pytest.raises(TimeoutError):          # nothing to play for: waits for its own weights
+        run_worker(cfg, other, device="cpu", seed=0, max_files=1, quiet=True, weights_timeout=0.2,
+                   fallback_run_dir=fallback)
+
+
+def test_fallback_done_mid_file_switches_without_finishing_the_file(tmp_path):
+    own, fallback = tmp_path / "c75", tmp_path / "c0"
+    publish(fallback, 7)
+    cfg = config()
+    cfg["condition"] = 75
+    cfg["selfplay"]["games_per_file"] = 10_000
+    stop = threading.Event()
+    later(2.0, lambda: ((fallback / "DONE").touch(), publish(own, 1)))
+    later(5.0, stop.set)
+    summary = run_worker(cfg, own, device="cpu", seed=0, quiet=True, stop=stop,
+                         fallback_run_dir=fallback, fallback_condition=0)
+    fb = [read(p)[1] for p in files(fallback)]
+    mine = [read(p)[1] for p in files(own)]
+    assert [(i["condition"], i["flush"]) for i in fb] == [(0, "fallback done")]
+    assert summary["fallback_files"] == 1
+    assert all(i["condition"] == 75 and i["flush"] == "signal" and i["weights_version_min"] == 1 for i in mine)

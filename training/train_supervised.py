@@ -199,6 +199,7 @@ def main(argv=None):
         cfg["training"]["loader_workers"] = args.loader_workers
     run_dir = args.run_dir or Path(cfg["paths"]["runs"]) / f"condition_{cfg['condition']}"
 
+    torch.set_num_threads(2)  # the GPU does the work; don't spread CPU threads over a shared machine
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())

@@ -51,8 +51,21 @@ class RunDir:
 LOADER_TIMEOUT = 600
 
 
+def ignore_sigint(_worker_id: int) -> None:
+    """DataLoader worker_init_fn: leave Ctrl-C to the main process.
+
+    Ctrl-C in a terminal (or tmux) reaches every process in the foreground group.
+    If the loader's workers die from it, the learner crashes with "DataLoader worker
+    exited unexpectedly" before it can save (seen on the pilot, Nov 28); ignoring it
+    here lets the main process handle the signal and save.
+    """
+    import signal
+
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+
 def loader_kwargs(workers: int) -> dict:
-    return {"timeout": LOADER_TIMEOUT} if workers > 0 else {}
+    return {"timeout": LOADER_TIMEOUT, "worker_init_fn": ignore_sigint} if workers > 0 else {}
 
 
 def target_name(target: int) -> str:

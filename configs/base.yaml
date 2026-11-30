@@ -15,12 +15,13 @@ selfplay:
   parallel_games: 128        # games per worker process, searched in lockstep (#26 benchmark)
   games_per_file: 128        # finished games per inbox file; weights reload between files
   max_plies: 300             # move cap, scored as a draw (chesszero/game.py)
-  weights_poll_seconds: 10   # how often to look for weights/latest.pt before the first version exists
+  weights_poll_seconds: 10   # how often to look for weights/latest.pt before the first version exists, and for DONE while playing
   # training/train_selfplay.py (docs/decisions.md #31)
   window_positions: 500000   # replay window: the most recent self-play positions the learner samples from
   publish_every_steps: 50    # gradient steps between new weights versions (and inbox scans)
   inbox_poll_seconds: 5      # how often the learner looks for new files when it's waiting for data
   drain_seconds: 60          # after B is spent, how long to wait for late files to record as discarded
+  branch_poll_seconds: 30    # a branched learner started early checks this often for the trunk's checkpoint
 
 budget:
   network_evaluations: null  # B, set from experiments/pilot.py
@@ -37,7 +38,7 @@ training:
   final_lr_fraction: 0.05    # learning rate at n_eval = B, as a fraction of the peak
   lr_update_every: 100       # gradient steps between learning-rate changes (#19)
   bf16: true                 # autocast on the GPU (#12); the masked softmax stays float32
-  loader_workers: 14         # DataLoader processes decoding FENs (~200 us per sample each, #23)
+  loader_workers: 12         # DataLoader processes decoding FENs (~170 us per sample each, #23, #28); ~2,800 samples/s each
   shuffle_buffer: 50000
   val_positions: 100000      # validation positions per checkpoint (fixed: the first rows of the val split)
   log_every: 200             # gradient steps between lines in logs/train.jsonl

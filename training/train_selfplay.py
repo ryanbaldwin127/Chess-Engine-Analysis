@@ -10,6 +10,8 @@ How a run gets its starting point (docs/decisions.md #31):
   train_supervised.py having reached the switch point p * B), continue from it.
 - **Branch** (#24): with --branch-from TRUNK, start from the trunk's full checkpoint
   at this condition's switch point p * B (Budget.branch keeps the trunk's counts).
+  If the trunk hasn't got there yet, wait for it, so a whole run can be launched at
+  once (training/launch.py).
 - **Condition 0:** start from the shared random initial weights (training.seed), as
   train_supervised.py would.
 
@@ -165,6 +167,11 @@ def train(cfg: dict, run_dir, rows_dir=None, device="cuda", tower: str = "residu
     elif branch_from is not None:
         switch = cfg["condition"] * cfg["budget"]["network_evaluations"] // 100
         trunk_path = Path(branch_from) / "checkpoints" / target_name(switch)
+        if not trunk_path.exists():   # launched together with the trunk: wait until it reaches p * B
+            say(f"waiting for the trunk's checkpoint {trunk_path}")
+            while not trunk_path.exists():
+                if stop.wait(sp["branch_poll_seconds"]):
+                    return {"run_dir": str(run.root), "stopped": "signal before branching"}
         trunk = torch.load(trunk_path, map_location=L.device, weights_only=False)
         if trunk["budget"]["total"] != cfg["budget"]["network_evaluations"]:
             raise ValueError(f"{trunk_path} has B = {trunk['budget']['total']}, this run "
@@ -365,6 +372,7 @@ def main(argv=None):
         cfg["budget"]["train_samples_per_position"] = args.ratio
     run_dir = args.run_dir or Path(cfg["paths"]["runs"]) / f"condition_{cfg['condition']}"
 
+    torch.set_num_threads(2)  # the GPU does the work; don't spread CPU threads over a shared machine
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())

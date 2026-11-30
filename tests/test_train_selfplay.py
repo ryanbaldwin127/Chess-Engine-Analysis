@@ -151,6 +151,20 @@ def test_branch_from_the_trunk(rows_dir, tmp_path):
     assert summary["games"] == GAMES
 
 
+def test_branch_waits_for_the_trunk(rows_dir, tmp_path):
+    import threading
+    cfg = config(25)
+    cfg["selfplay"]["branch_poll_seconds"] = 0.05
+    trunk, branch = tmp_path / "trunk", tmp_path / "c25"
+    make_file(branch, 0, 25)
+    result = {}
+    t = threading.Thread(target=lambda: result.update(run(cfg, branch, rows_dir, branch_from=trunk)))
+    t.start()
+    train_supervised(config(100), trunk, rows_dir, device="cpu", tower="stand_in", quiet=True, max_steps=30)
+    t.join(timeout=120)
+    assert result["games"] == GAMES and result["n_eval"] > B // 4
+
+
 def test_resume_after_the_supervised_phase(rows_dir, tmp_path):
     train_supervised(config(25), tmp_path, rows_dir, device="cpu", tower="stand_in", quiet=True)
     make_file(tmp_path, 0, 25)
