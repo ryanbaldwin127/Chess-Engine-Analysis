@@ -2,9 +2,11 @@
 
 Run from the repo root on a department machine:
     python -m evaluation.move_analysis positions --out FILE (--parquet PATH | --random) [--count N]
+    python -m evaluation.move_analysis add-human --positions FILE --parquet PATH
     python -m evaluation.move_analysis score --positions FILE --out DIR --players SPEC [SPEC ...]
 
-Player specs are the same as evaluation/match_runner.py (random, sf:N, material, ckpt:FILE, ckpts:RUN_DIR).
+Player specs are the same as evaluation/match_runner.py (random, sf:N, material, ckpt:FILE, ckpts:RUN_DIR),
+plus `human`, which plays the move the human played in each position.
 """
 
 
@@ -41,59 +43,65 @@ def write_lines(lines, path):
 def cp(score, color):
     return score.pov(color).score(mate_score=MATE)
 
+
+def read_positions(path):
+    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
 #---------- positions ----------#
 
-def fens_from_parquet(path, count, seed, fen_column, ply_column, min_ply):
-    import pandas as pd
-
+def parquet_files(path, seed=None):
     path = Path(path)
     files = sorted(path.glob("*.parquet")) if path.is_dir() else [path]
-    random.Random(seed).shuffle(files)
+    if seed is not None:
+        random.Random(seed).shuffle(files)
+    return files
+
+
+def rows_from_parquet(path, count, seed, fen_column, move_column, ply_column, min_ply):
+    import pandas as pd
+
     frames, rows = [], 0
-    
-    for f in files:
+    for f in parquet_files(path, seed):
         df = pd.read_parquet(f)
-        
         if fen_column not in df.columns:
             sys.exit(f"no column {fen_column!r} in {f}; columns are {list(df.columns)}")
         if ply_column in df.columns:
             df = df[df[ply_column] >= min_ply]
-        
-        frames.append(df[[fen_column]])
+        frames.append(df[[fen_column, move_column]])
         rows += len(df)
-
-        if rows >= 20 * count:
+        if rows  >= 20 * count:
             break
 
     sample = pd.concat(frames).sample(n=min(count * 2, rows), random_state=seed)
-    return list(sample[fen_column])
+    return list(zip(sample[fen_column], sample[move_column]))
 
 
-def random_fens(count, seed):
+def random_rows(count, seed):
     rng = random.Random(seed)
-    fens = []
+    rows = []
     
-    while len(fens) < count * 2:
+    while len(rows) < count * 2:
         board = chess.Board()
         for _ in range(rng.randint(10, 40)):
             if board.is_game_over():
                 break
             board.push(rng.choice(list(board.legal_moves)))
-        fens.append(board.fen())
+        rows.append((board.fen(), None))
     
-    return fens
+    return rows
 
 
 def make_positions(args, engine, limit):
     if args.parquet:
-        candidates = fens_from_parquet(args.parquet, args.count, args.seed,
-                                        args.fen_column, args.ply_column, args.min_ply)
+        candidates = rows_from_parquet(args.parquet, args.count, args.seed,
+                                        args.fen_column, args.move_column, args.ply_column, args.min_ply)
     else:
-        candidates = random_fens(args.count, args.seed)
+        candidates = random_rows(args.count, args.seed)
 
     lines, seen = [], set()
     
-    for fen in candidates:
+    for fen, human_move in candidates:
         board = chess.Board(fen)
         if fen in seen or board.is_game_over():
             continue
@@ -109,6 +117,7 @@ def make_positions(args, engine, limit):
             "best_cp": best_cp,
             "second_cp": second_cp,
             "only_move": second_cp is not None and best_cp - second_cp >= ONLY_MOVE_CAP,
+            "human_move": human_move,
         }) + "\n")
 
         if len(lines) == args.count:
@@ -117,6 +126,28 @@ def make_positions(args, engine, limit):
     write_lines(lines, args.out)
     only = sum(json.loads(line)["only_move"] for line in lines)
     print(f"Saved {len(lines)} positions ({only} only-move positions) to {args.out}")
+
+
+def add_human(args):
+    import pandas as pd
+
+    positions = read_positions(args.positions)
+    wanted = {pos["fen"] for pos in positions}
+    found = {}
+    
+    for f in parquet_files(args.parquet):
+        df = pd.read_parquet(f, columns=[args.fen_column, args.move_column])
+        df = df[df[args.fen_column].isin(wanted - found.keys())]
+        for fen, move in zip(df[args.fen_column], df[args.move_column]):
+            found.setdefault(fen, move)
+        if len(found) == len(wanted):
+            break
+
+    for pos in positions:
+        pos["human_move"] = found.get(pos["fen"])
+    write_lines([json.dumps(pos) + "\n" for pos in positions], args.positions)
+    print(f"Added the human move to {len(found)} of {len(positions)} positions in {args.positions}")
+
 
 #----------score----------#
 
@@ -138,27 +169,40 @@ def move_loss(board, move, pos, engine, limit):
 
 
 def score_player(spec, positions, engine, limit):
-    name, info = player_info(spec)
-    player = build_player(spec, seed=0)
+    if spec == "human":
+        name, info, player = "Human", {"kind": "human"}, None
+        positions = [pos for pos in positions if pos.get("human_move")]
+        if not positions:
+            sys.exit("no human moves in the positions file; run add-human first")
+    else:
+        name, info = player_info(spec)
+        player = build_player(spec, seed=0)
     moves = []
 
     for i, pos in enumerate(positions):
         board = chess.Board(pos["fen"])
-        move = player.choose_move(board.copy())
+        if player is None:
+            move = chess.Move.from_uci(pos["human_move"])
+        else:
+            move = player.choose_move(board.copy())
         
         if move not in board.legal_moves:
             raise ValueError(f"{name} played illegal move {move} in {pos['fen']}")
         
         loss = move_loss(board, move, pos, engine, limit)
         moves.append({"player": name, "position": i, "fen": pos["fen"], "move": move.uci(),
-                      "best_move": pos["best_move"], "loss": loss, "only_move": pos["only_move"]})
+                      "best_move": pos["best_move"], "human_move": pos.get("human_move"),
+                      "loss": loss, "only_move": pos["only_move"]})
     n = len(moves)
     only = [m for m in moves if m["only_move"]]
+    with_human = [m for m in moves if m["human_move"]]
 
     summary = {
         "player": name, "positions": n,
         "avg_cp_loss": round(sum(m["loss"] for m in moves) / n, 1),
-        "best_move_rate": round(sum(m["loss"] == 0 for m in moves) / n, 3),
+        "best_move_rate": round(sum(m["move"] == m["best_move"] for m in moves) / n, 3),
+        "no_loss_rate": round(sum(m["loss"] == 0 for m in moves) / n, 3),
+        "human_match_rate": round(sum(m["move"] == m["human_move"] for m in with_human) / len(with_human), 3) if with_human else "",
         "mistake_rate": round(sum(m["loss"] >= MISTAKE for m in moves) / n, 3),
         "blunder_rate": round(sum(m["loss"] >= BLUNDER for m in moves) / n, 3),
         "only_move_positions": len(only),
@@ -179,17 +223,17 @@ def read_csv(path):
     
 
 def write_csv(rows, path):
-    tmp = path.with_name(path.name + ".tmp")
+    fields = list(dict.fromkeys(key for row in rows for key in row))
+    tmp = path.with_name(path.name +".tmp")
     with open(tmp, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(f, fieldnames=fields, restval="")
         writer.writeheader()
         writer.writerows(rows)
     os.replace(tmp, path)
 
 
 def score(args, engine, limit):
-    positions = [json.loads(line) for line in 
-        Path(args.positions).read_text(encoding="utf-8").splitlines() if line.strip()]
+    positions = read_positions(args.positions)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -197,7 +241,7 @@ def score(args, engine, limit):
     worst = [row for row in read_csv(out / "worst_moves.csv")]
 
     print(f"{len(positions)} positions, Stockfish at {args.nodes} nodes per analysis\n")
-    print(f"{'player':<40} {'avg loss':>9} {'best':>6} {'mistake':>8} {'blunder':>8} {'only-move':>10}")
+    print(f"{'player':<40} {'avg loss':>9} {'best':>6} {'no loss':>8} {'mistake':>8} {'blunder':>8} {'only-move':>10}")
 
     try:
         for spec in expand_specs(args.players, args.every):
@@ -211,7 +255,7 @@ def score(args, engine, limit):
             with open(out / "moves.jsonl", "a", encoding="utf-8") as f:
                 f.writelines(json.dumps(m) + "\n" for m in moves)
             print(f"{name:<40} {summary['avg_cp_loss']:>9} {summary['best_move_rate']:>6.0%} "
-                  f"{summary['mistake_rate']:>8.0%} {summary['blunder_rate']:>8.0%} "
+                  f"{summary['no_loss_rate']:>8.0%} {summary['mistake_rate']:>8.0%} {summary['blunder_rate']:>8.0%} "
                   f"{str(summary['only_move_found']):>10} ({time.time() - start:.0f}s)", flush=True)
             
     finally:
@@ -244,8 +288,15 @@ def main(argv=None):
     p.add_argument("--count", type=int, default=500)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--fen-column", default="fen")
+    p.add_argument("--move-column", default="uci")
     p.add_argument("--ply-column", default="ply")
     p.add_argument("--min-ply", type=int, default=10, help="skip positions before this ply")
+
+    h = sub.add_parser("add-human", help="add the human's move to an existing positions file")
+    h.add_argument("--positions", required=True)
+    h.add_argument("--parquet", required=True, help="the human rows the positions came from")
+    h.add_argument("--fen-column", default="fen")
+    h.add_argument("--move-column", default="uci")
 
     s = sub.add_parser("score", help="score players on the positions")
     s.add_argument("--positions", required=True)
@@ -257,6 +308,10 @@ def main(argv=None):
     s.add_argument("--device", default="cpu", help="cpu or cuda, for network players")
 
     args = parser.parse_args(argv)
+    if args.command == "add-human":
+        add_human(args)
+        return
+    
     limit = chess.engine.Limit(nodes=args.nodes)
     engine = chess.engine.SimpleEngine.popen_uci(args.stockfish or find_stockfish())
     engine.configure({"Threads": 1, "Hash": 64})
