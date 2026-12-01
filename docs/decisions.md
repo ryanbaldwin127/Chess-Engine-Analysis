@@ -34,6 +34,8 @@ from [references.md](references.md).
 | 19 | [Learning-rate schedule](#19-learning-rate-schedule) | Open |
 | 20 | [Starting value for unvisited moves in search](#20-starting-value-for-unvisited-moves-in-search) | Open |
 | 21 | [Use Stockfish 19 from the official release for evaluation](#21-use-stockfish-19-from-the-official-release-for-evaluation) | Decided |
+| 22 | [End games on claimable draws and score the 300-ply cap as a draw](#22-end-games-on-claimable-draws-and-score-the-300-ply-cap-as-a-draw) | Decided |
+| 23 | [Use distinct node limits for the Stockfish sanity-check ladder](#23-use-distinct-node-limits-for-the-stockfish-sanity-check-ladder) | Decided |
 
 ---
 
@@ -246,3 +248,24 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
   - The PyPI `stockfish` package is only a Python wrapper and doesn't include the engine. We'd still need this download, and python-chess already provides the same functionality.
 - **Alternatives:** The PyPI wrapper (doesn't include the engine); building from source (slower to set up, with no benefit here).
 - **Related, still open:** which node limits make up the Stockfish ladder in the Elo pool. Our models will be far weaker than Stockfish's built-in skill levels, so node limits (e.g. 1, 10, 100, 1000) are the likely way to get weaker opponents. They're also reproducible, which skill levels aren't. Settle this when writing `evaluation/match_runner.py`.
+
+---
+
+## 22. End games on claimable draws and score the 300-ply cap as a draw.
+
+- **Date:** Nov 21, 2026 (PR #6; recorded Nov 24, 2026)
+- **Status:** Decided
+- **Decision:** `chesszero/game.py` ends a game on checkmate, stalemate, or as soon as a draw can be claimed (threefole repetition, fifty-move rule), using `board.is_game_over(claim_draw=True)`. A game that reaches 300 plies is stopped and scored as a draw (`termination = "move_cap"`). A player that returns an illegal move raises an error instead of losing. Every player implements `choose_move(board) -> chess.Move`, and Stockfish players and limited by node count, not time, so results are reproducible. 
+- **Why:** the 300-play cap comes from the method reference and keeps random or weak players from playing forever; scoring it as a draw treats an unfinished game as neither side winning. CLaiming deaws right away matches what a sensible player would do and keeps games short. An illegal move always means a bug in a player, so stopping loudly is safer than quietly recording a loss. In the sanity checks (#23), 65% of random-vs-random games (1,302 of 2,000) hit the cap. 
+- **Alternatives:** Adjucating capped games with a Stockfish evaluation (rejected: Stockfish would decide results, and capped games should be rare between real models). Scoring illegal moves as losses (rejected: hides bugs).
+
+---
+
+## 23. Use distinct node limits for the Stockfish sanity-check ladder
+
+- **Date:** Nov 24, 2026
+- **Status:** Decided
+- **Decision:** `evaluation/sanity_checks.py` runs 2,000 random-vs-random games (pass if more than half are draws) and a Stockfish ladder of random < 1 < 100 < 1000 < 10000 nodes. Each level plays the level below it on 20 random 4-ply openings, each playedtwice with colors swapped (pass if the stronger size scores above 50%). Results are saved to `results/sanity_checks.json`
+- **Why:** These checks have known answers, so they test the game runner and Stockfish setup before any model exists. Random openings are needed because Stockfish at a fixed node count plays the same game every time from the same position. Stockfish 19 searches a minimum of 21 nodes (depth 2) from the start position, so node limits of 1 and 10 identially: in the first full run, 10 nodes vs 1 node scored 0.41 over 40 games, with 29 draws. The 10-node level was dropped and 10,000 added. With the new ladder every rung passed (scores 0.99, 068, 0.96, 0.99), and random vs random was 85.9% draws.
+- **Alternatives:** The 1/10/100/1000 ladder suggested in #21 and CLAUDE.md (rejected: duplicate levl). Stockfish skill levels (rejected: CLAUDE.md says to use node limits).
+- **Related:** #21 leaves the Elo-pool ladder open until `evaluation/match_runner.py` is written. This result suggests that ladder should also skip 10 nodes. 
