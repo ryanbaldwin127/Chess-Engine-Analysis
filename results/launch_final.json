@@ -1,0 +1,311 @@
+{
+  "hosts": [
+    "barracuda",
+    "dorado",
+    "flounder",
+    "herring",
+    "perch",
+    "sardine",
+    "tarpon",
+    "wahoo"
+  ],
+  "processes": [
+    {
+      "host": "barracuda",
+      "condition": 100,
+      "role": "trunk",
+      "args": "-m training.train_supervised configs/condition_100.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_100 --budget 8100000000 --checkpoint-every 81000000",
+      "session": "cs435-final-c100-trunk",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_100/logs/barracuda-trunk.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_100"
+    },
+    {
+      "host": "dorado",
+      "condition": 0,
+      "role": "learner",
+      "args": "-m training.train_selfplay configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --budget 8100000000 --checkpoint-every 81000000 --ratio 4.0",
+      "session": "cs435-final-c0-learner",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0/logs/dorado-learner.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0"
+    },
+    {
+      "host": "dorado",
+      "condition": 0,
+      "role": "w0",
+      "args": "-m training.selfplay_worker configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --simulations 100",
+      "session": "cs435-final-c0-w0",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0/logs/dorado-w0.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0"
+    },
+    {
+      "host": "dorado",
+      "condition": 0,
+      "role": "w1",
+      "args": "-m training.selfplay_worker configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --simulations 100",
+      "session": "cs435-final-c0-w1",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0/logs/dorado-w1.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0"
+    },
+    {
+      "host": "dorado",
+      "condition": 0,
+      "role": "w2",
+      "args": "-m training.selfplay_worker configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --simulations 100",
+      "session": "cs435-final-c0-w2",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0/logs/dorado-w2.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0"
+    },
+    {
+      "host": "dorado",
+      "condition": 0,
+      "role": "w3",
+      "args": "-m training.selfplay_worker configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --simulations 100",
+      "session": "cs435-final-c0-w3",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0/logs/dorado-w3.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0"
+    },
+    {
+      "host": "flounder",
+      "condition": 0,
+      "role": "w4",
+      "args": "-m training.selfplay_worker configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --simulations 100",
+      "session": "cs435-final-c0-w4",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0/logs/flounder-w4.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0"
+    },
+    {
+      "host": "flounder",
+      "condition": 0,
+      "role": "w5",
+      "args": "-m training.selfplay_worker configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --simulations 100",
+      "session": "cs435-final-c0-w5",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0/logs/flounder-w5.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0"
+    },
+    {
+      "host": "flounder",
+      "condition": 25,
+      "role": "learner",
+      "args": "-m training.train_selfplay configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --budget 8100000000 --checkpoint-every 81000000 --ratio 4.0 --branch-from /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_100",
+      "session": "cs435-final-c25-learner",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/flounder-learner.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "flounder",
+      "condition": 25,
+      "role": "w0",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c25-w0",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/flounder-w0.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "flounder",
+      "condition": 25,
+      "role": "w1",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c25-w1",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/flounder-w1.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "herring",
+      "condition": 25,
+      "role": "w2",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c25-w2",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/herring-w2.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "herring",
+      "condition": 25,
+      "role": "w3",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c25-w3",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/herring-w3.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "herring",
+      "condition": 25,
+      "role": "w4",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c25-w4",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/herring-w4.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "herring",
+      "condition": 25,
+      "role": "w5",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c25-w5",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/herring-w5.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "perch",
+      "condition": 25,
+      "role": "w6",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c25-w6",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/perch-w6.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "perch",
+      "condition": 25,
+      "role": "w7",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c25-w7",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/perch-w7.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "perch",
+      "condition": 25,
+      "role": "w8",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c25-w8",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/logs/perch-w8.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25"
+    },
+    {
+      "host": "perch",
+      "condition": 50,
+      "role": "learner",
+      "args": "-m training.train_selfplay configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50 --budget 8100000000 --checkpoint-every 81000000 --ratio 4.0 --branch-from /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_100",
+      "session": "cs435-final-c50-learner",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/logs/perch-learner.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50"
+    },
+    {
+      "host": "perch",
+      "condition": 50,
+      "role": "w0",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c50-w0",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/logs/perch-w0.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50"
+    },
+    {
+      "host": "sardine",
+      "condition": 50,
+      "role": "w1",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c50-w1",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/logs/sardine-w1.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50"
+    },
+    {
+      "host": "sardine",
+      "condition": 50,
+      "role": "w2",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c50-w2",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/logs/sardine-w2.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50"
+    },
+    {
+      "host": "sardine",
+      "condition": 50,
+      "role": "w3",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c50-w3",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/logs/sardine-w3.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50"
+    },
+    {
+      "host": "sardine",
+      "condition": 50,
+      "role": "w4",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c50-w4",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/logs/sardine-w4.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50"
+    },
+    {
+      "host": "tarpon",
+      "condition": 50,
+      "role": "w5",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c50-w5",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/logs/tarpon-w5.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50"
+    },
+    {
+      "host": "tarpon",
+      "condition": 50,
+      "role": "w6",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c50-w6",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/logs/tarpon-w6.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50"
+    },
+    {
+      "host": "tarpon",
+      "condition": 50,
+      "role": "w7",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c50-w7",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/logs/tarpon-w7.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50"
+    },
+    {
+      "host": "tarpon",
+      "condition": 75,
+      "role": "learner",
+      "args": "-m training.train_selfplay configs/condition_75.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75 --budget 8100000000 --checkpoint-every 81000000 --ratio 4.0 --branch-from /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_100",
+      "session": "cs435-final-c75-learner",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75/logs/tarpon-learner.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75"
+    },
+    {
+      "host": "tarpon",
+      "condition": 75,
+      "role": "w0",
+      "args": "-m training.selfplay_worker configs/condition_75.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c75-w0",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75/logs/tarpon-w0.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75"
+    },
+    {
+      "host": "wahoo",
+      "condition": 75,
+      "role": "w1",
+      "args": "-m training.selfplay_worker configs/condition_75.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c75-w1",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75/logs/wahoo-w1.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75"
+    },
+    {
+      "host": "wahoo",
+      "condition": 75,
+      "role": "w2",
+      "args": "-m training.selfplay_worker configs/condition_75.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c75-w2",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75/logs/wahoo-w2.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75"
+    },
+    {
+      "host": "wahoo",
+      "condition": 75,
+      "role": "w3",
+      "args": "-m training.selfplay_worker configs/condition_75.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c75-w3",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75/logs/wahoo-w3.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75"
+    },
+    {
+      "host": "wahoo",
+      "condition": 75,
+      "role": "w4",
+      "args": "-m training.selfplay_worker configs/condition_75.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0 --fallback-condition 0",
+      "session": "cs435-final-c75-w4",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75/logs/wahoo-w4.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75"
+    }
+  ]
+}
