@@ -308,6 +308,12 @@ def main(argv=None):
     s.add_argument("--device", default="cpu", help="cpu or cuda, for network players")
 
     args = parser.parse_args(argv)
+
+    try:
+        import torch
+        torch.set_num_threads(1)
+    except ImportError:
+        pass
     if args.command == "add-human":
         add_human(args)
         return
