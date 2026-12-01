@@ -36,6 +36,7 @@ chess-zero/
 │   ├── sanity_checks.py
 │   ├── match_runner.py     # round-robin games + Elo
 │   ├── move_analysis.py    # Stockfish scoring, best/worst tables (Spark)
+│   ├── move_match.py       # reference players' move-matching on the human val rows (#37)
 │   ├── mate_puzzles.py
 │   └── opening_analysis.py
 │
