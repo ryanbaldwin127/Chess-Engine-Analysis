@@ -1,0 +1,78 @@
+{
+  "name": "fbtest",
+  "inputs": {
+    "machines": 3,
+    "hours": null,
+    "budget": 40000000.0,
+    "name": "fbtest",
+    "simulations": 100,
+    "ratio": 4.0,
+    "r_sup": 30000,
+    "r_sp": 17750,
+    "workers_per_machine": 4,
+    "evals_per_position": 99.6,
+    "plies_per_game": 84,
+    "round_to": 100000.0,
+    "fallback": true
+  },
+  "network_evaluations": 40000000,
+  "checkpoint_every": 2000000,
+  "train_samples_per_position": 4.0,
+  "simulations": 100,
+  "workers_per_machine": 4,
+  "makespan_h": 0.8688671254929017,
+  "conditions": [
+    {
+      "condition": 0,
+      "workers": 3,
+      "start_h": 0.0,
+      "finish_h": 0.6522988989292186,
+      "supervised_samples": 0.0,
+      "passes_over_rows": 0.0,
+      "selfplay_positions": 358422.9390681004,
+      "selfplay_games": 4266.9397508107195,
+      "selfplay_samples": 1433691.7562724017
+    },
+    {
+      "condition": 25,
+      "workers": 2,
+      "start_h": 0.0308641975308642,
+      "finish_h": 0.8688671254929017,
+      "supervised_samples": 3333333.3333333335,
+      "passes_over_rows": 0.004534530449371968,
+      "selfplay_positions": 268817.20430107525,
+      "selfplay_games": 3200.2048131080387,
+      "selfplay_samples": 1075268.817204301
+    },
+    {
+      "condition": 50,
+      "workers": 2,
+      "start_h": 0.0617283950617284,
+      "finish_h": 0.6203970137030868,
+      "supervised_samples": 6666666.666666667,
+      "passes_over_rows": 0.009069060898743935,
+      "selfplay_positions": 179211.4695340502,
+      "selfplay_games": 2133.4698754053597,
+      "selfplay_samples": 716845.8781362008
+    },
+    {
+      "condition": 75,
+      "workers": 1,
+      "start_h": 0.09259259259259259,
+      "finish_h": 0.651261211233951,
+      "supervised_samples": 10000000.0,
+      "passes_over_rows": 0.013603591348115902,
+      "selfplay_positions": 89605.7347670251,
+      "selfplay_games": 1066.7349377026799,
+      "selfplay_samples": 358422.9390681004
+    },
+    {
+      "condition": 100,
+      "workers": 0,
+      "start_h": 0.0,
+      "finish_h": 0.1234567901234568,
+      "supervised_samples": 13333333.333333334,
+      "passes_over_rows": 0.01813812179748787
+    }
+  ]
+}

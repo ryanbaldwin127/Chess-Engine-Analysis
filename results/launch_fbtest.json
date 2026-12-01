@@ -1,0 +1,126 @@
+{
+  "hosts": [
+    "flounder",
+    "sardine",
+    "wahoo"
+  ],
+  "processes": [
+    {
+      "host": "flounder",
+      "condition": 100,
+      "role": "trunk",
+      "args": "-m training.train_supervised configs/condition_100.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_100 --budget 40000000 --checkpoint-every 2000000",
+      "session": "cs435-fbtest-c100-trunk",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_100/logs/flounder-trunk.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_100"
+    },
+    {
+      "host": "sardine",
+      "condition": 0,
+      "role": "learner",
+      "args": "-m training.train_selfplay configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0 --budget 40000000 --checkpoint-every 2000000 --ratio 4.0",
+      "session": "cs435-fbtest-c0-learner",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0/logs/sardine-learner.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0"
+    },
+    {
+      "host": "sardine",
+      "condition": 0,
+      "role": "w0",
+      "args": "-m training.selfplay_worker configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0 --simulations 100",
+      "session": "cs435-fbtest-c0-w0",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0/logs/sardine-w0.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0"
+    },
+    {
+      "host": "sardine",
+      "condition": 0,
+      "role": "w1",
+      "args": "-m training.selfplay_worker configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0 --simulations 100",
+      "session": "cs435-fbtest-c0-w1",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0/logs/sardine-w1.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0"
+    },
+    {
+      "host": "sardine",
+      "condition": 0,
+      "role": "w2",
+      "args": "-m training.selfplay_worker configs/condition_0.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0 --simulations 100",
+      "session": "cs435-fbtest-c0-w2",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0/logs/sardine-w2.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0"
+    },
+    {
+      "host": "sardine",
+      "condition": 25,
+      "role": "learner",
+      "args": "-m training.train_selfplay configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_25 --budget 40000000 --checkpoint-every 2000000 --ratio 4.0 --branch-from /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_100",
+      "session": "cs435-fbtest-c25-learner",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_25/logs/sardine-learner.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_25"
+    },
+    {
+      "host": "sardine",
+      "condition": 25,
+      "role": "w0",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0 --fallback-condition 0",
+      "session": "cs435-fbtest-c25-w0",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_25/logs/sardine-w0.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_25"
+    },
+    {
+      "host": "wahoo",
+      "condition": 25,
+      "role": "w1",
+      "args": "-m training.selfplay_worker configs/condition_25.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_25 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0 --fallback-condition 0",
+      "session": "cs435-fbtest-c25-w1",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_25/logs/wahoo-w1.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_25"
+    },
+    {
+      "host": "wahoo",
+      "condition": 50,
+      "role": "learner",
+      "args": "-m training.train_selfplay configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_50 --budget 40000000 --checkpoint-every 2000000 --ratio 4.0 --branch-from /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_100",
+      "session": "cs435-fbtest-c50-learner",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_50/logs/wahoo-learner.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_50"
+    },
+    {
+      "host": "wahoo",
+      "condition": 50,
+      "role": "w0",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0 --fallback-condition 0",
+      "session": "cs435-fbtest-c50-w0",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_50/logs/wahoo-w0.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_50"
+    },
+    {
+      "host": "wahoo",
+      "condition": 50,
+      "role": "w1",
+      "args": "-m training.selfplay_worker configs/condition_50.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_50 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0 --fallback-condition 0",
+      "session": "cs435-fbtest-c50-w1",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_50/logs/wahoo-w1.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_50"
+    },
+    {
+      "host": "wahoo",
+      "condition": 75,
+      "role": "learner",
+      "args": "-m training.train_selfplay configs/condition_75.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_75 --budget 40000000 --checkpoint-every 2000000 --ratio 4.0 --branch-from /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_100",
+      "session": "cs435-fbtest-c75-learner",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_75/logs/wahoo-learner.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_75"
+    },
+    {
+      "host": "wahoo",
+      "condition": 75,
+      "role": "w0",
+      "args": "-m training.selfplay_worker configs/condition_75.yaml --run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_75 --simulations 100 --fallback-run-dir /s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_0 --fallback-condition 0",
+      "session": "cs435-fbtest-c75-w0",
+      "log": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_75/logs/wahoo-w0.log",
+      "run_dir": "/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/fbtest/condition_75"
+    }
+  ]
+}

@@ -95,11 +95,18 @@ class StockfishPlayer(Player):
 
 
 class MCTSPlayer(Player):
-    """Placeholder until mcts.py and model.py are written.
-    This should load a checkpoint, run the search on the board, and return the chosen move.
+    """Plays the most-visited move after a search, with no noise and no temperature (evaluation settings).
+
+    `evaluator` is any chesszero.mcts evaluator: NetworkEvaluator(model, device) for a
+    trained network, MaterialEvaluator() for the material-count baseline.
+
+        player = MCTSPlayer(NetworkEvaluator(model, "cuda"), simulations=100, name="ckpt-0.25B")
     """
 
-    def __init__(self, *args, **kwargs):
-        raise NotImplementedError(
-            "MCTSPlayer needs mcts.py and model.py first"
-        )
+    def __init__(self, evaluator, simulations=100, c_puct=1.25, name="MCTS"):
+        from chesszero.mcts import BatchedMCTS, SearchSettings  # imported here so players.py loads without torch
+        self.search = BatchedMCTS(evaluator, SearchSettings(simulations=simulations, c_puct=c_puct))
+        self.name = name
+
+    def choose_move(self, board):
+        return self.search.run([board])[0].choose_move()

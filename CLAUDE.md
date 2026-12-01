@@ -19,7 +19,7 @@ We train AlphaZero-style chess models (small ResNet + MCTS) and test **how much 
 | Budget counter | `chesszero/budget.py` | Ryan |
 | Parquet dataset | `chesszero/dataset.py` | Ryan, Munisa |
 | Shared-folder file helpers | `chesszero/storage.py` | Unassigned |
-| Data pipeline | `pipeline/chunk_pgn.py`, `filter_games.py`, `make_rows.py` | Munisa |
+| Data pipeline | `pipeline/chunk_pgn.py`, `filter_games.py`, `make_rows.py` | Munisa (chunking, first filter); Ryan (finished filter, `make_rows.py`) |
 | Opening book | `pipeline/opening_book.py` | Kylie |
 | Training and phase switch | `training/train_supervised.py`, `selfplay_worker.py`, `train_selfplay.py`, `run_condition.py` | Ryan (supervised with Munisa) |
 | Launch scripts | `training/launch_workers.sh`, `training/scan_gpus.sh` | Unassigned (based on scripts from Cam, a friend outside the team) |
@@ -30,12 +30,15 @@ We train AlphaZero-style chess models (small ResNet + MCTS) and test **how much 
 
 `configs/base.yaml` holds the shared settings and `configs/condition_<p>.yaml` overrides them per condition. Values that are still `null` are not decided yet.
 
-## Current status (Nov 19, 2026)
+## Current status (Nov 27, 2026)
 
-- **On `main`:** stub files only (module docstrings), plus README, configs, `requirements.txt`, `training/scan_gpus.sh` and `docs/`.
-- **Branch `chunk-pgn` (Munisa, not merged):** `pipeline/chunk_pgn.py` and `pipeline/filter_games.py` are written.
-- **Data on the shared folder:** the October 2026 Lichess month (checksum verified) is split into 954 chunks of 100,000 games each (about 95.4M games) in `data/chunks_2026-10/`. The filter has **not** been run on it yet. Its rules don't match the spec below; see `docs/decisions.md`.
-- **MCTS:** Josh has an implementation that isn't pushed yet.
+- **Data pipeline: done for October 2026.** `pipeline/run_month.sh` ran `filter_games.py` and `make_rows.py` on Ryan's Spark cluster. `data/filtered_2026-10/`: 24.95M games (26.2% of 95.4M), 20 GB. `data/rows_2026-10/{train,val}`: 816.7M rows from 12.6M games with a base of 10+ minutes (train 735.1M, val 81.6M, no game in both), 400 shards each, 40 GB. Counts are in each folder's `_stats.json` / `stats.json` and `docs/decisions.md` #9–#11.
+- **Data on the shared folder:** the October 2026 Lichess month (checksum verified) is split into 954 chunks of 100,000 games each (about 95.4M games) in `data/chunks_2026-10/`.
+- **MCTS:** `chesszero/mcts.py` (batched PUCT search, network/uniform/material evaluators) and `MCTSPlayer` are written and tested (`docs/decisions.md` #26). About 6,600 evals/s per worker process; several processes per GPU scale almost linearly. The real `ResidualTower` is written (8 × 128, 2.56M parameters).
+- **Supervised learner:** `training/train_supervised.py` is written and tested (`docs/decisions.md` #28): budget counting, checkpoints at fixed n_eval values, resume, the n_eval / B learning-rate schedule. R_sup with the real network: about 30,000 samples/s on one fish GPU (bf16), GPU-bound.
+- **Self-play worker:** `training/selfplay_worker.py` is written and tested (`docs/decisions.md` #30): continuous games, Parquet game files with exact evaluation counts and per-position weight versions.
+- **Self-play learner:** `training/train_selfplay.py` is written and tested (`docs/decisions.md` #31): exactly-once ingest on demand, replay window, publishing weights, branching from the trunk, `DONE` at B.
+- **Planning and launching:** `experiments/pilot.py` (machines and hours -> B) and `training/launch.py` (start/status/stop a run in tmux). Pilot rehearsal started Nov 28 on blowfish, barracuda and dorado; proposed final plan: 8 machines, 48 h, B ≈ 8.7e9 (`docs/decisions.md` #32).
 - Everything else is still to build. The **chess core** (`encoding.py`, `players.py`, `game.py`) comes first because everything imports it.
 
 ## Experiment rules
@@ -55,7 +58,7 @@ These definitions are what make the five conditions comparable. They can change 
 
 ## Architecture
 
-One learner per condition trains the network. Everything else produces data for it or reads its checkpoints. All hand-offs are files.
+One learner per condition trains the network. Everything else produces data for it or reads its checkpoints. All hand-offs are files. `docs/distributed-system.md` describes the protocol, its guarantees (atomic files, exactly-once ingest, a fixed train-to-data ratio) and what to measure; follow it when writing `selfplay_worker.py` and `train_selfplay.py`.
 
 - **Human rows:** built by Spark on our own clusters' HDFS (Parquet: game ID, ply, FEN, UCI move, z, both ratings). Each person's cluster is private to them, and HDFS is **not** reachable from the fish machines. Finished outputs go to the shared folder, which is the only place the whole team and the fish machines can all read.
 - **Shared folder:** `/s/bach/a/class/cs435/cs435a/chess-zero` (department network drive, seen by every lab machine, group `cs435a`). It currently has:
@@ -79,11 +82,12 @@ One learner per condition trains the network. Everything else produces data for 
 
 ## Model and search
 
+- **Contract:** `chesszero/encoding.py` documents the exact input planes and move-index layout, and `chesszero/model.py` the shapes. Change them only together. Read settings with `chesszero/config.py` (`load_config`) at the start of each script and pass plain values in.
 - **Input:** 8×8 planes. 12 piece planes (type × colour), plus side to move, castling rights, en passant and the 50-move counter. **Always encoded from the side to move's view** (own vs opponent pieces, board flipped for Black). No move history (a known simplification).
 - **Output:** policy over 4,672 move slots (AlphaZero encoding); value in [-1, 1].
 - **Legal-move mask:** set illegal slots to -inf before the softmax, in **both** the training loss and the MCTS priors. Legal moves come from python-chess `board.legal_moves`.
 - **Size (tentative):** 8 residual blocks × 128 channels, about 2.4M parameters, about 10 MB.
-- **Policy head:** don't bottleneck it to 2 channels before the 4,672-way FC layer. Use a wider first conv (e.g. 32) or a convolutional head.
+- **Policy head:** convolutional, with no fully connected layer: conv3x3 → conv1x1 to 73 move planes, flattened to 4,672 logits. A fully connected head would be either a 2-channel bottleneck or about 9.6M weights. See `docs/decisions.md` #22.
 - **Loss:** masked policy cross-entropy + value MSE + L2 weight decay.
   - Policy target: one-hot human move (supervised) or normalized MCTS visit counts (self-play).
   - Value target: z from the side to move's view (+1 win, 0 draw, -1 loss).
@@ -104,8 +108,8 @@ One learner per condition trains the network. Everything else produces data for 
    - `Termination` = Normal (drops time forfeits, abandoned games, rules infractions and unterminated games).
    - Base time control ≥ 300 s; drop `TimeControl` "-".
    - Both players rated ≥ 1000 (Lichess).
-   - The code on `chunk-pgn` currently differs (rating ≥ 1200, base time > 300 s, keeps abandoned games). Settle it and record the result in `docs/decisions.md`.
-3. `pipeline/make_rows.py` expands each game to one row per position.
+   - Thresholds live in `configs/base.yaml` (`data.filter_*`); decided in `docs/decisions.md` #9. It writes `_stats.json` (leading underscore so Spark skips it when reading the folder as Parquet). On 30 chunks it kept 25.9% of games, about 24.7M for the month.
+3. `pipeline/make_rows.py` expands each game to one row per position (Spark; settings in the `data:` section of `configs/base.yaml`). It also splits train/val (step 4), shuffles (step 5), and writes `stats.json` with the counts. Run: `spark-submit pipeline/make_rows.py file://<filtered> file://<output_dir>`. On a 30-chunk sample (with the finished filter: Normal only, base ≥ 300 s, ratings ≥ 1000) it produced about 65 rows per game and about 50 bytes per row, and the full month came to 816.7M rows and 40 GB, plus 20 GB of filtered games. On a standalone Spark cluster of 10 one-core, 2 GB workers the filter took 5 minutes and make_rows about 2 hours. Use `bash pipeline/run_month.sh filter|rows|all` on the Spark master inside tmux; it sets `--executor-memory 2g`, the workers' PYTHONPATH (for python-chess) and a group-writable umask.
    - Skip positions where the player to move had under 30 seconds left (from the `[%clk ...]` comments). The value target stays the game result. See `docs/decisions.md` #10.
    - Which time controls to include is decided after the pilot; default to base ≥ 600 s. See `docs/decisions.md` #11.
 4. **Split train/val by hash of game ID (90/10), never by position.** Verify zero shared IDs.

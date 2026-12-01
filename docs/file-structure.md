@@ -12,9 +12,10 @@ chess-zero/
 │   ├── mcts.py             # search (PUCT, Dirichlet noise, temperature, batching)
 │   ├── players.py          # Player interface + Random, Stockfish, MCTS players
 │   ├── game.py             # play two players, draw rules, move cap, save PGN
-│   ├── dataset.py          # PyTorch Dataset reading Parquet shards from HDFS
-│   ├── budget.py           # network-evaluation counter
-│   └── storage.py          # HDFS helpers: atomic write/rename, save/load checkpoints
+│   ├── dataset.py          # PyTorch Dataset streaming Parquet shards from the shared folder
+│   ├── budget.py           # network-evaluation counter, phase switch, checkpoint timing
+│   ├── schedule.py         # learning rate as a function of n_eval / B (#19, #28)
+│   └── storage.py          # shared-folder files: atomic writes, weights files, JSONL logs
 │
 ├── pipeline/               # Spark jobs
 │   ├── chunk_pgn.py        # split a month's PGN into chunks on HDFS
@@ -23,9 +24,11 @@ chess-zero/
 │   └── opening_book.py     # (position, move) counts for the first 10–15 plies
 │
 ├── training/
-│   ├── train_supervised.py
-│   ├── selfplay_worker.py
-│   ├── train_selfplay.py
+│   ├── train_supervised.py # supervised learner: human rows until n_eval >= p * B (#28)
+│   ├── learner_common.py   # run directory, checkpoints, weights, validation (both learners)
+│   ├── launch.py           # start/status/stop a whole run in tmux across the fish machines (#32)
+│   ├── selfplay_worker.py  # self-play games with the latest weights -> inbox/ game files (#30)
+│   ├── train_selfplay.py   # self-play learner: ingest game files, train, publish weights (#31)
 │   ├── run_condition.py    # runs one condition: supervised → switch → self-play → stop at budget
 │   └── launch_workers.sh   # start workers on each machine with CUDA_VISIBLE_DEVICES
 │
@@ -37,13 +40,28 @@ chess-zero/
 │   └── opening_analysis.py
 │
 ├── experiments/
-│   ├── pilot.py            # measure throughput, set the budget
+│   ├── pilot.py            # plan a run: machines and hours -> B, workers per condition, forecast (#32)
 │   └── scaling_test.py     # 1, 2, 5, 10 machines
 │
 ├── analysis/
-│   └── plots.py            # Elo vs compute, training curves, scaling curves
+│   ├── plots.py            # Elo vs compute, training curves, scaling curves
+│   ├── data_stats.py       # summarize the human-game data into results/data_stats_<month>.json
+│   ├── pipeline_figures.ipynb  # data-pipeline figures and counts table -> figures/pipeline/
+│   ├── mcts_figures.ipynb  # how the search works, noise, temperature, throughput -> figures/mcts/
+│   ├── training_curves.ipynb  # a run's validation, losses, self-play games, system metrics -> figures/training/
+│   └── train_demo_net.py   # 10-minute small network for the MCTS figures (not the real learner)
+│
+├── results/
+│   ├── data_stats_2026-10.json  # small summary the pipeline figures read
+│   ├── mcts_throughput_2026-11-28.json  # first search benchmark (decisions #26)
+│   └── demo_net_2026-11-28.pt / .json   # demonstration network for the MCTS figures
+│
+├── figures/                # figures for the write-up, one folder per section
+│   └── pipeline/           # PDF + PNG, and pipeline_counts.tex
 │
 └── tests/
-    ├── test_encoding.py    # round-trip every legal move
+    ├── test_encoding.py    # input planes; round-trip every legal move; mask support
+    ├── test_dataset.py     # every row once per pass; rows encode like the live game
+    ├── test_budget.py      # phases in order, aligned checkpoints, exact resume and branching
     ├── test_mcts.py        # finds mate-in-1/2 with the stand-in network
     └── test_game.py

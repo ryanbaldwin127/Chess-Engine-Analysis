@@ -1,0 +1,14 @@
+{
+  "network": "ChessNet(residual_blocks=2, filters=64, tower='stand_in')",
+  "parameters": 144908,
+  "train_minutes": 10.0,
+  "train_samples": 20554240,
+  "steps": 40145,
+  "batch_size": 512,
+  "optimizer": "AdamW lr 2e-3 wd 1e-4",
+  "rows": "/s/bach/a/class/cs435/cs435a/chess-zero/data/rows_2026-10",
+  "val_positions": 200704,
+  "val_top1": 0.41175063775510207,
+  "val_policy_loss": 1.9507961066401736,
+  "val_value_mse": 0.7576100455254925
+}
