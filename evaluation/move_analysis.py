@@ -208,7 +208,7 @@ def score(args, engine, limit):
             worst = [row for row in worst if row["player"] != name]
             worst += sorted(moves, key=lambda m: -m["loss"])[:args.worst]
 
-            with open(out / "mpves.jsonl", "a", encoding="utf-8") as f:
+            with open(out / "moves.jsonl", "a", encoding="utf-8") as f:
                 f.writelines(json.dumps(m) + "\n" for m in moves)
             print(f"{name:<40} {summary['avg_cp_loss']:>9} {summary['best_move_rate']:>6.0%} "
                   f"{summary['mistake_rate']:>8.0%} {summary['blunder_rate']:>8.0%} "
