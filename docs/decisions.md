@@ -46,6 +46,8 @@ from [references.md](references.md).
 | 31 | [Self-play learner: ingest on demand, replay window, starting points](#31-self-play-learner-ingest-on-demand-replay-window-starting-points) | Decided (window size open) |
 | 32 | [Planning and launching a run; the proposed final plan](#32-planning-and-launching-a-run-the-proposed-final-plan) | Open (final plan after the pilot) |
 | 33 | [Match runner: schedule, Elo fit, weak Stockfish opponents](#33-match-runner-schedule-elo-fit-weak-stockfish-opponents) | Proposed (Munisa) |
+| 34 | [End games on claimable draws and score the 300-ply cap as a draw](#34-end-games-on-claimable-draws-and-score-the-300-ply-cap-as-a-draw) | Decided |
+| 35 | [Use distinct node limits for the Stockfish sanity-check ladder](#35-use-distinct-node-limits-for-the-stockfish-sanity-check-ladder) | Decided |
 
 ---
 
@@ -457,3 +459,19 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
 - **Sanity check** (6 openings, 336 games, Stockfish 16 locally, 50 simulations): Random 0, an untrained 8 × 128 network 24 (-56 to 93), Material-MCTS 157 (87 to 229), sf:1:75 167, sf:1:50 301, sf:1:25 467, sf:1 684, sf:1000 938 (838 to 1017). The ladder comes out in the expected order with no gap above about 220 Elo. Rerun with Stockfish 19 on the lab machines before using the numbers.
 - **Alternatives:** Stockfish's "Skill Level" (CLAUDE.md prefers node limits for reproducibility); weaker opponents from material-MCTS at fewer simulations (only one more step on the ladder); BayesElo/Ordo (another binary to build and run; the same model).
 
+## 34. End games on claimable draws and score the 300-ply cap as a draw
+
+- **Date:** Nov 21, 2026 (PR #6; recorded Dec 1, 2026)
+- **Status:** Decided
+- **Decision:** `chesszero/game.py` ends a game on checkmate, stalemate, or as soon as a draw can be claimed (threefold repetition, fifty-move rule), using `board.is_game_over(claim_draw=True)`. A game that reaches 300 plies is stopped and scored as a draw (`termination = "move_cap"`). A player that returns an illegal move raises an error instead of losing. Every player implements `choose_move(board) -> chess.Move`, and Stockfish players are limited by node count, not time, so results are reproducible.
+- **Why:** The 300-ply cap comes from the method reference and keeps random or weak players from playing forever; scoring it as a draw treats an unfinished game as neither side winning. Claiming draws right away matches what a sensible player would do and keeps games short. An illegal move always means a bug in a player, so stopping loudly is safer than quietly recording a loss. In the sanity checks (#35), 65% of random-vs-random games (1,302 of 2,000) hit the cap. #17 discusses how often weak self-play games reach the cap.
+- **Alternatives:** Adjudicating capped games with a Stockfish evaluation (rejected: Stockfish would decide results, and capped games should be rare between real models). Scoring illegal moves as losses (rejected: hides bugs).
+
+## 35. Use distinct node limits for the Stockfish sanity-check ladder
+
+- **Date:** Nov 24, 2026 (recorded Dec 1, 2026)
+- **Status:** Decided
+- **Decision:** `evaluation/sanity_checks.py` runs 2,000 random-vs-random games (pass if more than half are draws) and a Stockfish ladder of random < 1 < 100 < 1000 < 10000 nodes. Each level plays the level below it on 20 random 4-ply openings, each played twice with colors swapped (pass if the stronger side scores above 50%). Results are saved to `results/sanity_checks.json`.
+- **Why:** These checks have known answers, so they test the game runner and Stockfish setup before any model exists. Random openings are needed because Stockfish at a fixed node count plays the same game every time from the same position. Stockfish 19 searches a minimum of about 21 nodes (depth 2) from the start position, so node limits of 1 and 10 play identically: in the first full run, 10 nodes vs 1 node scored 0.41 over 40 games, with 29 draws. The 10-node level was dropped and 10,000 added. With the new ladder every rung passed (scores 0.99, 0.68, 0.96, 0.99), and random vs random was 85.9% draws.
+- **Alternatives:** The 1/10/100/1000 ladder suggested in #21 and CLAUDE.md (rejected: duplicate level). Stockfish skill levels (rejected: CLAUDE.md says to use node limits).
+- **Related:** #33 found the same floor with Stockfish 16 (1, 10 and 100 nodes played alike, about 30 nodes minimum). With Stockfish 19 on the lab machines, 1 and 10 still match (21 nodes), but 100 is distinctly stronger (101 nodes searched; it scored 0.68 against 1 node). This partly answers #33's note to rerun with Stockfish 19.
