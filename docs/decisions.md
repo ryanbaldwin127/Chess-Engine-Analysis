@@ -48,6 +48,7 @@ from [references.md](references.md).
 | 33 | [Match runner: schedule, Elo fit, weak Stockfish opponents](#33-match-runner-schedule-elo-fit-weak-stockfish-opponents) | Proposed (Munisa) |
 | 34 | [End games on claimable draws and score the 300-ply cap as a draw](#34-end-games-on-claimable-draws-and-score-the-300-ply-cap-as-a-draw) | Decided |
 | 35 | [Use distinct node limits for the Stockfish sanity-check ladder](#35-use-distinct-node-limits-for-the-stockfish-sanity-check-ladder) | Decided |
+| 36 | [Score move quality with Stockfish on fixed human positions](#36-score-move-quality-with-stockfish-on-fixed-human-positions) | Decided |
 
 ---
 
@@ -475,3 +476,11 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
 - **Why:** These checks have known answers, so they test the game runner and Stockfish setup before any model exists. Random openings are needed because Stockfish at a fixed node count plays the same game every time from the same position. Stockfish 19 searches a minimum of about 21 nodes (depth 2) from the start position, so node limits of 1 and 10 play identically: in the first full run, 10 nodes vs 1 node scored 0.41 over 40 games, with 29 draws. The 10-node level was dropped and 10,000 added. With the new ladder every rung passed (scores 0.99, 0.68, 0.96, 0.99), and random vs random was 85.9% draws.
 - **Alternatives:** The 1/10/100/1000 ladder suggested in #21 and CLAUDE.md (rejected: duplicate level). Stockfish skill levels (rejected: CLAUDE.md says to use node limits).
 - **Related:** #33 found the same floor with Stockfish 16 (1, 10 and 100 nodes played alike, about 30 nodes minimum). With Stockfish 19 on the lab machines, 1 and 10 still match (21 nodes), but 100 is distinctly stronger (101 nodes searched; it scored 0.68 against 1 node). This partly answers #33's note to rerun with Stockfish 19.
+
+## 36. Score move quality with Stockfish on fixed human positions
+
+- **Date:** Dec 1, 2026
+- **Status:** Decided
+- **Decision:** `evaluation/move_analysis.py` scores every player on the same 500 positions, sampled once from the human validation rows (skipping the first 10 plies). Stockfish 19 at 100,000 nodes finds the best move in each; a player's centipawn loss is how much worse its move is, capped at 1,000. It reports average loss, best-move rate, mistakes (≥100), blunders (≥300), and only-move finds. Players load through `match_runner.py`'s specs (#33). Checkpoints are scored every 10th file, since each takes about 110 s on a CPU.
+- **Why:** CLAUDE.md requires fixed test positions shared by every model. Positions from random play didn't separate players (Stockfish at 1 and 1000 nodes scored 31 vs 34), but human positions did: random 390, material-MCTS 344, Stockfish 1 node 56, Stockfish 1000 nodes 42. The final condition-0 checkpoint scored 126.
+- **Alternatives:** Positions from each model's own games (rejected: not identical across models). Running it in Spark as planned in `file-structure.md` (not done for time; conditions run as parallel processes instead).
