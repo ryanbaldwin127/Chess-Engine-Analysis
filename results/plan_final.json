@@ -1,0 +1,78 @@
+{
+  "name": "final",
+  "inputs": {
+    "machines": 8,
+    "hours": 44.0,
+    "budget": null,
+    "name": "final",
+    "simulations": 100,
+    "ratio": 4.0,
+    "r_sup": 30000,
+    "r_sp": 17750,
+    "workers_per_machine": 4,
+    "evals_per_position": 99.6,
+    "plies_per_game": 84,
+    "round_to": 100000.0,
+    "fallback": true
+  },
+  "network_evaluations": 8100000000,
+  "checkpoint_every": 81000000,
+  "train_samples_per_position": 4.0,
+  "simulations": 100,
+  "workers_per_machine": 4,
+  "makespan_h": 43.96013175829168,
+  "conditions": [
+    {
+      "condition": 0,
+      "workers": 6,
+      "start_h": 0.0,
+      "finish_h": 33.753596849916704,
+      "supervised_samples": 0.0,
+      "passes_over_rows": 0.0,
+      "selfplay_positions": 72580645.16129033,
+      "selfplay_games": 864055.2995391706,
+      "selfplay_samples": 290322580.64516133
+    },
+    {
+      "condition": 25,
+      "workers": 9,
+      "start_h": 6.25,
+      "finish_h": 43.96013175829168,
+      "supervised_samples": 675000000.0,
+      "passes_over_rows": 0.9182424159978234,
+      "selfplay_positions": 54435483.87096774,
+      "selfplay_games": 648041.4746543778,
+      "selfplay_samples": 217741935.48387095
+    },
+    {
+      "condition": 50,
+      "workers": 8,
+      "start_h": 12.5,
+      "finish_h": 40.78259881871877,
+      "supervised_samples": 1350000000.0,
+      "passes_over_rows": 1.8364848319956468,
+      "selfplay_positions": 36290322.58064517,
+      "selfplay_games": 432027.6497695853,
+      "selfplay_samples": 145161290.32258067
+    },
+    {
+      "condition": 75,
+      "workers": 5,
+      "start_h": 18.75,
+      "finish_h": 41.376079054975015,
+      "supervised_samples": 2025000000.0,
+      "passes_over_rows": 2.75472724799347,
+      "selfplay_positions": 18145161.290322583,
+      "selfplay_games": 216013.82488479264,
+      "selfplay_samples": 72580645.16129033
+    },
+    {
+      "condition": 100,
+      "workers": 0,
+      "start_h": 0.0,
+      "finish_h": 25.0,
+      "supervised_samples": 2700000000.0,
+      "passes_over_rows": 3.6729696639912937
+    }
+  ]
+}
