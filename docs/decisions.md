@@ -50,6 +50,7 @@ from [references.md](references.md).
 | 35 | [Use distinct node limits for the Stockfish sanity-check ladder](#35-use-distinct-node-limits-for-the-stockfish-sanity-check-ladder) | Decided |
 | 36 | [Score move quality with Stockfish on fixed human positions](#36-score-move-quality-with-stockfish-on-fixed-human-positions) | Decided |
 | 37 | [Reference points for move-matching](#37-reference-points-for-move-matching) | Decided |
+| 38 | [Outside reference players: Maia-2 and a Stockfish node ladder](#38-outside-reference-players-maia-2-and-a-stockfish-node-ladder) | Decided |
 
 ---
 
@@ -514,3 +515,18 @@ Human moves (Lichess 1000+) average 87, between the final condition-0 model and 
 - **Results (top-1, ±0.7% at 95%):** random 6.6%; Material-MCTS 20.6%; Stockfish 19 at 1, 10, 100, 1,000, 10,000 and 100,000 nodes 37.3, 37.3, 38.0, 38.1, 39.6, 40.6%. Pilot networks at B, raw policy: trunk 52.0%, condition 75 49.4%, 50 47.5%, 25 44.9%, 0 12.3%; with 100-simulation search, the trunk 51.7% and condition 0 12.0%.
 - **Reading it:** move-matching measures how human-like a policy is, not how strong it is. Stockfish far outplays every network yet matches only about 40% of human moves, and more nodes barely raise it, while the human-trained trunk reaches 52%; Maia found the same gap between engines and human-trained networks [Maia]. So a self-play condition drifting down is not by itself a loss of strength; only matches measure strength (CLAUDE.md). Condition 0, which never sees a human move, is best compared with random (6.6%) and material search (20.6%). Search hardly changes the trunk's match rate (52.0 -> 51.7%).
 - **Alternatives:** the learners' own validation with the baselines added (they can't run Stockfish in the training loop, and a separate script keeps the training code unchanged); centipawn loss against Stockfish (a measure of move quality; now in `evaluation/move_analysis.py`, #36).
+
+## 38. Outside reference players: Maia-2 and a Stockfish node ladder
+
+- **Date:** Dec 2, 2026
+- **Status:** Decided
+- **Decision:** place the final models against players from outside the project, in one rating list with the final round robin (#33). `match_runner rate results/elo/extended results/elo/final results/elo/maia2 results/elo/ladder/g0 ... g5` (shared folder) fits all 15,744 games, Random = 0; copy in `results/elo_extended_ratings.csv`.
+  - **Maia-2** ([Maia2]), the released rapid model, plays its most likely move with no search, at rating settings 1100, 1500, 1900 and 2000+ (`evaluation/extra_matches.py`, spec `maia2:R`). Each setting plays nine pool players from material search to Stockfish at 1,000 nodes, and the other settings, on the 12 match openings with both colours (1,008 games).
+  - **Stockfish ladder:** node limits doubling from 1,000 to 1,000,000 per move (one thread), played in overlapping round robins of neighbouring rungs (2k/4k/8k, 8k/16k/32k, 32k/64k/128k, 128k/256k/512k, 512k/1M), with 2k and 4k also playing the trunk and the 75% model at B (528 games). Played with `match_runner play` unchanged.
+  - **Move-matching** (#37): Maia-2 and every condition's final raw policy on the same 20,000 validation positions (`evaluation/move_match.py`, specs `maia2:R` and `maia2:game`, the latter with each game's real ratings).
+- **Results:**
+  - Elo: Maia-2 582, 645, 667 and 685 at 1100, 1500, 1900 and 2000+, all close to Stockfish at 1 node (678) and far below our supervised conditions at B (25%: 1009, 50%: 1118, trunk: 1152, 75%: 1156; condition 0: 476). Maia-2 doesn't search and ours search 100 simulations, so this compares the whole player, not the networks.
+  - The ladder: 1,165 at 1k nodes, 1,395 at 2k, 1,546 at 4k, 1,689 at 8k, about 1,940 at 32k, about 2,100 from 128k up. The trunk scored 2-2-20 (W-D-L) against 2k nodes and 0-7-17 against 4k; the 75% model 1-6-17 and 0-5-19.
+  - Move-matching: trunk 54.9%, Maia-2 51.5% with the real ratings (50.1-51.2% at fixed settings), conditions 75/50/25 47.5/46.4/46.2%, condition 0 27.9% (±0.7%).
+- **Reading it:** our best models are far from strong engines: Stockfish at about a second per move on one core (1M nodes) is at least 1,000 Elo above them. That is a lower bound, because strong Stockfish settings draw each other from our balanced openings (23 of 24 games between 512k and 1M ended by repetition), which compresses the top of the ladder. Our trunk predicting human moves better than Maia-2 is partly home advantage: it trained on the same month, filters and time controls as these positions.
+- **Alternatives:** Maia-1 and Leela Chess Zero networks ([Maia], [Lc0]) need the lc0 engine built from source, without CUDA on these machines; not done for time. Stockfish's own calibrated strength setting (`UCI_Elo`, time-based, so less reproducible) as anchors; not needed to show the gap. Openings from an engine-testing book with more imbalance would spread the top of the ladder.

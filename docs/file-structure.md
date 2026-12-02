@@ -37,6 +37,7 @@ chess-zero/
 │   ├── match_runner.py     # round-robin games + Elo
 │   ├── move_analysis.py    # Stockfish scoring, best/worst tables (Spark)
 │   ├── move_match.py       # reference players' move-matching on the human val rows (#37)
+│   ├── extra_matches.py    # outside players (Maia-2) against the pool, rated with match_runner (#38)
 │   ├── mate_puzzles.py
 │   └── opening_analysis.py
 │
