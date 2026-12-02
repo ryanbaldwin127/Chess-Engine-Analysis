@@ -1,0 +1,8 @@
+player,positions,avg_cp_loss,best_move_rate,no_loss_rate,human_match_rate,mistake_rate,blunder_rate,only_move_positions,only_move_found,kind,condition,n_eval
+Random,500,391.6,0.058,0.108,0.074,0.67,0.474,80,0.1,random,,
+Stockfish-nodes1,500,55.6,0.482,0.564,0.382,0.164,0.038,80,0.9,stockfish,,
+Stockfish-nodes100,500,59.8,0.458,0.55,0.354,0.164,0.048,80,0.863,stockfish,,
+Stockfish-nodes1000,500,37.9,0.524,0.632,0.37,0.102,0.028,80,0.9,stockfish,,
+Material-MCTS,500,343.1,0.206,0.246,0.208,0.584,0.43,80,0.512,material,,
+condition_0/n_eval_000008100000000,500,125.5,0.406,,,0.278,0.132,80,0.575,checkpoint,0,8100000000
+Human,500,87.2,0.39,0.48,1.0,0.22,0.076,80,0.688,human,,
