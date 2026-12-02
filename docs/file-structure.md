@@ -52,6 +52,7 @@ chess-zero/
 │   ├── pipeline_figures.ipynb  # data-pipeline figures and counts table -> figures/pipeline/
 │   ├── mcts_figures.ipynb  # how the search works, noise, temperature, throughput -> figures/mcts/
 │   ├── training_curves.ipynb  # a run's validation, losses, self-play games, system metrics -> figures/training/
+│   ├── results_figures.ipynb  # Elo and move quality against compute, final results table -> figures/results/
 │   ├── match_results.ipynb # all matches in one rating list: standings, head to head, search, game endings
 │   ├── export_match_results.py  # match folders on the shared folder -> results/match_*.csv for that notebook
 │   └── train_demo_net.py   # 10-minute small network for the MCTS figures (not the real learner)
