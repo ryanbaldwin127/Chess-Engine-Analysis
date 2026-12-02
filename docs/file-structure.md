@@ -17,6 +17,7 @@ chess-zero/
 │   ├── schedule.py         # learning rate as a function of n_eval / B (#19, #28)
 │   └── storage.py          # shared-folder files: atomic writes, weights files, JSONL logs
 │
+├── gui/                    # play_server.py + static/index.html: play/watch checkpoints and Stockfish in the browser; play.sh launches it (local or ssh tunnel to a lab machine)
 ├── pipeline/               # Spark jobs
 │   ├── chunk_pgn.py        # split a month's PGN into chunks on HDFS
 │   ├── filter_games.py     # header filters + counts after each filter

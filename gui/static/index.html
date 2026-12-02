@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play against the chess models</title>
+<style>
+  body { font-family: sans-serif; margin: 1.5em; color: #222; background: #fafafa; }
+  h1 { font-size: 1.3em; margin: 0 0 .8em; }
+  #wrap { display: flex; gap: 2em; flex-wrap: wrap; align-items: flex-start; }
+  #left { display: flex; gap: 8px; align-items: flex-start; }
+  #bar { width: 26px; height: 516px; background: #403d39; border: 2px solid #444; box-sizing: content-box; position: relative;
+         display: none; flex-direction: column-reverse; }
+  #barw { background: #f4f4f4; height: 50%; transition: height .3s; }
+  #barn { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: bold; color: #333; }
+  #bw { position: relative; width: 512px; height: 512px; border: 2px solid #444; }
+  #board { display: grid; grid-template-columns: repeat(8, 64px); grid-template-rows: repeat(8, 64px); user-select: none; }
+  #arrows { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sq { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;
+        font-size: 46px; line-height: 1; position: relative; cursor: default; }
+  .light { background: #f0d9b5; } .dark { background: #b58863; }
+  .sq.last { box-shadow: inset 0 0 0 100px rgba(255, 235, 59, .45); }
+  .sq.check { box-shadow: inset 0 0 0 100px rgba(244, 67, 54, .55); }
+  .sq.sel { box-shadow: inset 0 0 0 4px #1976d2; }
+  .sq.target::after { content: ""; width: 20px; height: 20px; border-radius: 50%; background: rgba(25, 118, 210, .5); position: absolute; }
+  .sq.target.occ::after { width: 56px; height: 56px; background: none; border: 4px solid rgba(25, 118, 210, .5); box-sizing: border-box; }
+  .sq.mine { cursor: pointer; }
+  .w { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 2px #000; }
+  .b { color: #111; }
+  .coord { position: absolute; font-size: 10px; left: 2px; bottom: 1px; color: #555; }
+  #side { min-width: 280px; max-width: 380px; }
+  fieldset { margin: 0 0 .8em; border: 1px solid #ccc; background: #fff; }
+  label { display: block; margin: .3em 0; font-size: .9em; }
+  select, button { font-size: 1em; max-width: 100%; }
+  button { margin: 0 .4em .3em 0; padding: .3em .8em; }
+  .pick { margin-bottom: .5em; }
+  #status { font-weight: bold; margin: .5em 0; min-height: 1.4em; }
+  #einfo, #ana { font-size: .9em; margin: .3em 0; max-width: 560px; }
+  #banner { padding: .5em; background: #fff3cd; border: 1px solid #e0c060; margin: .5em 0; display: none; }
+  #moves { background: #fff; border: 1px solid #ccc; padding: .5em; height: 150px; overflow-y: auto; font-family: monospace; font-size: .95em; }
+  #err { color: #b00; min-height: 1.2em; }
+  #promo { display: none; margin: .5em 0; }
+  #promo button { font-size: 28px; }
+  .note { font-size: .8em; color: #555; margin: .3em 0; }
+</style>
+</head>
+<body>
+<h1>Play against the chess models</h1>
+<div id="wrap">
+  <div>
+    <div id="left">
+      <div id="bar"><div id="barw"></div><div id="barn"></div></div>
+      <div id="bw"><div id="board"></div>
+        <svg id="arrows" viewBox="0 0 8 8"><defs><marker id="ah" markerWidth="3" markerHeight="3" refX="1.6" refY="1.5" orient="auto">
+          <path d="M0,0 L3,1.5 L0,3 z" fill="rgba(0,140,60,.85)"/></marker></defs><g id="arrowg"></g></svg></div>
+    </div>
+    <div id="status"></div>
+    <div id="einfo"></div>
+    <div id="promo"></div>
+  </div>
+  <div id="side">
+    <fieldset><legend>Players</legend>
+      <div class="pick" id="pw"></div><div class="pick" id="pb"></div>
+      <label>Move delay <select id="delay"><option value="0">0 s</option><option value="0.5">0.5 s</option>
+        <option value="1" selected>1 s</option><option value="2">2 s</option></select></label>
+      <button id="newBtn">New game</button><button id="undoBtn" disabled>Undo</button><button id="flipBtn">Flip board</button>
+      <button id="stepBtn" style="display:none">Step</button><button id="playBtn" style="display:none">Play</button>
+    </fieldset>
+    <fieldset><legend>Analysis</legend>
+      <label><input type="checkbox" id="tSug"> Suggest a move</label>
+      <label><input type="checkbox" id="tNet"> Network evals</label>
+      <label><input type="checkbox" id="tSf"> Stockfish eval bar</label>
+      <div class="pick" id="ph"></div>
+      <div id="ana"></div>
+    </fieldset>
+    <div id="banner"></div>
+    <div id="err"></div>
+    <div id="moves"></div>
+    <p class="note">Pool Elo = rating in our round robin, with Random fixed at 0; not comparable to lichess ratings.</p>
+    <p class="note">Lichess levels use lichess's per-level skill, depth and move time, but lichess publishes no official Elo for them.
+      Our Stockfish 19 only accepts skill &ge; 0, so levels 1-3 all use skill 0 (marked &approx;).</p>
+    <p class="note">"Stockfish rated N" uses UCI_Elo, which Stockfish calibrates against CCRL 40/4 engine ratings (not lichess or FIDE human ratings).</p>
+  </div>
+</div>
+<script>
+const GLYPH = {K:"\u265a",Q:"\u265b",R:"\u265c",B:"\u265d",N:"\u265e",P:"\u265f"};
+let opps = null, st = null, busy = false, sel = null, flip = false, playing = false, view = null;
+let sug = null, helperVal = null, sfv = null, token = 0;
+
+const $ = id => document.getElementById(id);
+const sqName = (f, r) => "abcdefgh"[f] + (r + 1);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const delayMs = () => 1000 * +$("delay").value;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", body: JSON.stringify(body)} : {});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.status);
+  return d;
+}
+
+// ---- pickers: kind select + checkpoint + simulations ------------------------------
+function ckLabel(p) { return (p.percent == null ? p.n_eval : p.percent + "%") + (p.elo != null ? ` (pool Elo ${p.elo})` : ""); }
+function makePicker(el, title, withHuman, netOnly, defKind) {
+  el.innerHTML = `<b>${title}</b> <select class="k"></select><br><label>Checkpoint (% of budget) <select class="c"></select></label>
+    <label>Simulations <select class="s"></select></label>`;
+  const k = el.querySelector(".k"), c = el.querySelector(".c"), s = el.querySelector(".s");
+  if (withHuman) k.add(new Option("Human", "h"));
+  for (const o of opps.conditions) k.add(new Option(o.label + " (trained)", "c:" + o.condition));
+  if (!netOnly) opps.baselines.forEach((b, i) => k.add(new Option(b.label, "b:" + i)));
+  for (const n of opps.simulations) s.add(new Option(n === 1 ? "1 (raw policy, no search)" : n === 100 ? "100 (as in training)" : n, n));
+  s.value = opps.default_simulations;
+  const upd = () => {
+    const isNet = k.value.startsWith("c:"), isMat = k.value.startsWith("b:") && opps.baselines[+k.value.slice(2)].kind === "material";
+    c.parentNode.style.display = isNet ? "" : "none"; s.parentNode.style.display = isNet || isMat ? "" : "none";
+    if (!isNet) return;
+    c.innerHTML = "";
+    opps.conditions.find(o => o.condition == k.value.slice(2)).checkpoints.forEach(p => c.add(new Option(ckLabel(p), p.n_eval)));
+    c.selectedIndex = c.options.length - 1;
+  };
+  k.onchange = upd; if (defKind && [...k.options].some(o => o.value === defKind)) k.value = defKind; upd();
+  el.spec = () => {
+    if (k.value === "h") return null;
+    const sims = +s.value;
+    if (k.value.startsWith("c:")) return {opponent: {kind: "network", condition: +k.value.slice(2)}, checkpoint: +c.value, simulations: sims};
+    return {opponent: opps.baselines[+k.value.slice(2)], simulations: sims};
+  };
+  el.helper = () => ({condition: +k.value.slice(2), checkpoint: +c.value, simulations: +s.value});
+}
+
+// ---- state / status ---------------------------------------------------------------
+function statusText() {
+  if (!st) return "";
+  if (st.game_over) return "Game over";
+  const side = st.turn === "white" ? "White" : "Black", chk = st.check ? " (check)" : "";
+  if (st.human) return st.turn === st.human ? "Your move" + chk : "Opponent to move";
+  return side + (st[st.turn + "_human"] ? "" : " (engine)") + " to move" + chk;
+}
+
+function bothEngines() { return st && !st.white_human && !st.black_human; }
+
+function setBusy(b, msg) {
+  busy = b;
+  $("status").textContent = b ? (msg || "thinking\u2026") : statusText();
+  updButtons();
+}
+
+function updButtons() {
+  const eng = bothEngines();
+  $("newBtn").disabled = busy; $("undoBtn").disabled = busy || playing || !st || !st.can_undo;
+  $("stepBtn").style.display = $("playBtn").style.display = eng ? "" : "none";
+  $("stepBtn").disabled = busy || playing || !st || st.game_over;
+  $("playBtn").disabled = !st || st.game_over || (busy && !playing); $("playBtn").textContent = playing ? "Pause" : "Play";
+}
+
+async function newGame() {
+  playing = false; $("err").textContent = ""; sel = null; sug = helperVal = sfv = null; token++;
+  setBusy(true, "starting\u2026");
+  try {
+    st = await api("/api/new", {white: $("pw").spec(), black: $("pb").spec()});
+    flip = st.human === "black";
+  } catch (e) { $("err").textContent = e.message; }
+  setBusy(false); render(); analyse();
+}
+
+async function undo() {
+  sel = null; sug = helperVal = sfv = null; setBusy(true, "undoing\u2026");
+  try { st = await api("/api/undo", {game_id: st.game_id}); } catch (e) { $("err").textContent = e.message; }
+  setBusy(false); render(); analyse();
+}
+
+function parseFen(fen) {
+  const grid = {};
+  fen.split(" ")[0].split("/").forEach((row, i) => {
+    let f = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) f += +ch;
+      else { grid[sqName(f, 7 - i)] = ch; f++; }
+    }
+  });
+  return grid;
+}
+
+// the human's move applied to a piece grid (castling, en passant, promotion), for the instant display
+function applyMove(grid, uci) {
+  const g = {...grid}, a = uci.slice(0, 2), b = uci.slice(2, 4), p = g[a];
+  if (p.toUpperCase() === "K" && Math.abs(a.charCodeAt(0) - b.charCodeAt(0)) === 2) {
+    const r = a[1], rook = b[0] === "g" ? ["h", "f"] : ["a", "d"];
+    g[rook[1] + r] = g[rook[0] + r]; delete g[rook[0] + r];
+  }
+  if (p.toUpperCase() === "P" && a[0] !== b[0] && !g[b]) delete g[b[0] + a[1]];
+  delete g[a]; g[b] = uci[4] ? (p === p.toUpperCase() ? uci[4].toUpperCase() : uci[4]) : p;
+  return g;
+}
+
+function render() {
+  const board = $("board"); board.innerHTML = "";
+  if (!st) return;
+  const opt = view, grid = opt ? opt.grid : parseFen(st.fen);
+  const legal = opt ? [] : st.legal_moves, mineTurn = !busy && legal.length > 0;
+  const targets = sel ? legal.filter(m => m.startsWith(sel)).map(m => m.slice(2, 4)) : [];
+  const froms = new Set(legal.map(m => m.slice(0, 2)));
+  let checkSq = null;
+  if (st.check && !opt) checkSq = Object.keys(grid).find(s => grid[s] === (st.turn === "white" ? "K" : "k"));
+  const lm = opt ? opt.last : st.last_move, last = lm ? [lm.slice(0, 2), lm.slice(2, 4)] : [];
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    const r = flip ? i : 7 - i, f = flip ? 7 - j : j, name = sqName(f, r), p = grid[name];
+    const d = document.createElement("div");
+    d.className = "sq " + ((f + r) % 2 ? "light" : "dark");
+    if (last.includes(name)) d.classList.add("last");
+    if (name === checkSq) d.classList.add("check");
+    if (name === sel) d.classList.add("sel");
+    if (targets.includes(name)) { d.classList.add("target"); if (p) d.classList.add("occ"); }
+    if (mineTurn && froms.has(name)) d.classList.add("mine");
+    if (p) {
+      const s = document.createElement("span");
+      s.className = p === p.toUpperCase() ? "w" : "b";
+      s.textContent = GLYPH[p.toUpperCase()];
+      d.appendChild(s);
+    }
+    if (j === 0) { const c = document.createElement("span"); c.className = "coord"; c.textContent = r + 1; d.appendChild(c); }
+    d.onclick = () => clickSq(name);
+    board.appendChild(d);
+  }
+  if (!busy) $("status").textContent = statusText();
+  updButtons();
+  const b = $("banner");
+  if (st.game_over) {
+    const w = st.result === "1-0" ? "White wins" : st.result === "0-1" ? "Black wins" : "Draw";
+    b.textContent = `${w} (${st.result}) by ${st.reason}`; b.style.display = "block";
+  } else b.style.display = "none";
+  let html = "";
+  for (let i = 0; i < st.san.length; i += 2)
+    html += `${i / 2 + 1}. ${st.san[i]} ${st.san[i + 1] || ""}<br>`;
+  $("moves").innerHTML = html; $("moves").scrollTop = 1e6;
+  renderInfo();
+}
+
+// ---- engine info, analysis panel, arrow, eval bar ---------------------------------
+const fmtV = v => (v >= 0 ? "White +" : "Black +") + Math.abs(v).toFixed(2) + ` (win prob ${Math.round(50 * (v + 1))}% for White)`;
+
+function renderInfo() {
+  const e = st && st.last_engine;
+  $("einfo").textContent = e ? `${e.label} thinks: ${fmtV(e.value_white)}. Played ${e.san}; top moves: ` +
+    e.top.map(t => `${t.san} ${Math.round(100 * t.share)}%`).join(", ") : "";
+  const lines = [];
+  if ($("tSug").checked && sug) lines.push(`Suggestion: <b>${sug.san}</b>`);
+  if ($("tNet").checked) {
+    if (helperVal != null) lines.push("Helper network: " + fmtV(helperVal));
+    if (e) lines.push("Opposing network (last report): " + fmtV(e.value_white));
+  }
+  $("ana").innerHTML = lines.join("<br>");
+  drawArrow();
+  drawBar();
+}
+
+function drawArrow() {
+  const g = $("arrowg"); g.innerHTML = "";
+  if (!($("tSug").checked && sug && st && !st.game_over && sug.fen === st.fen)) return;
+  const pt = n => [(flip ? 7 - (n.charCodeAt(0) - 97) : n.charCodeAt(0) - 97) + .5, (flip ? +n[1] - 1 : 8 - n[1]) + .5];
+  const [x1, y1] = pt(sug.move.slice(0, 2)), [x2, y2] = pt(sug.move.slice(2, 4));
+  const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  for (const [k, v] of Object.entries({x1, y1, x2, y2, stroke: "rgba(0,140,60,.7)", "stroke-width": .16, "marker-end": "url(#ah)"})) l.setAttribute(k, v);
+  g.appendChild(l);
+}
+
+function drawBar() {
+  const bar = $("bar"), on = $("tSf").checked;
+  bar.style.display = on ? "flex" : "none"; bar.style.flexDirection = flip ? "column" : "column-reverse";
+  if (!on) return;
+  let share = 50, txt = "";
+  if (sfv && st && sfv.fen === st.fen) {
+    if (sfv.mate != null) {
+      const whiteWins = sfv.mate > 0 || (sfv.mate === 0 && sfv.fen.split(" ")[1] === "b");
+      share = whiteWins ? 100 : 0; txt = sfv.mate === 0 ? "#" : "M" + Math.abs(sfv.mate);
+    } else {
+      share = 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * sfv.cp)) - 1);
+      txt = (sfv.cp >= 0 ? "+" : "-") + Math.abs(sfv.cp / 100).toFixed(1);
+    }
+  }
+  $("barw").style.height = share + "%";
+  const n = $("barn"); n.textContent = txt;
+  n.style.top = flip ? "2px" : ""; n.style.bottom = flip ? "" : "2px";
+  n.style.color = share < 12 ? "#eee" : "#333";
+}
+
+async function analyse() {
+  const my = ++token, s0 = st;
+  if (!s0) return;
+  const job = (path, body, done) => api(path, body).then(d => { if (my === token && st === s0) { done(d); renderInfo(); } }).catch(() => {});
+  if (s0.game_over) { sug = helperVal = null; sfv = null; renderInfo(); return; }
+  if ($("tSug").checked || $("tNet").checked) {
+    let h = null; try { h = $("ph").helper(); } catch (e) {}
+    if (h) job("/api/analyse", {game_id: s0.game_id, helper: h}, d => { sug = d; helperVal = d.value_white; });
+  }
+  if ($("tSf").checked) job("/api/sfeval", {game_id: s0.game_id}, d => { sfv = d; });
+}
+
+// ---- moves ------------------------------------------------------------------------
+function clickSq(name) {
+  if (busy || !st || st.game_over || $("promo").style.display === "block") return;
+  const legal = st.legal_moves;
+  if (sel && legal.some(m => m.startsWith(sel + name))) {
+    const cands = legal.filter(m => m.startsWith(sel + name));
+    if (cands.length > 1) return askPromo(sel, name);
+    return play(cands[0]);
+  }
+  sel = legal.some(m => m.startsWith(name)) ? name : null;
+  render();
+}
+
+function askPromo(from, to) {
+  const p = $("promo"); p.innerHTML = "Promote to: "; p.style.display = "block";
+  for (const q of ["q", "r", "b", "n"]) {
+    const btn = document.createElement("button");
+    btn.textContent = GLYPH[q.toUpperCase()];
+    btn.onclick = () => { p.style.display = "none"; play(from + to + q); };
+    p.appendChild(btn);
+  }
+}
+
+// request a state change; show the engine reply no sooner than the move delay after the request started
+async function advance(path, body, optimistic) {
+  const t0 = Date.now(), prev = st.ply;
+  sel = null; sug = null; token++;
+  if (optimistic) { view = optimistic; render(); }
+  setBusy(true, "thinking\u2026");
+  try {
+    const d = await api(path, body);
+    if (d.ply > prev + (optimistic ? 1 : 0)) await sleep(Math.max(0, delayMs() - (Date.now() - t0)));
+    st = d;
+  } catch (e) { $("err").textContent = e.message; playing = false; }
+  view = null; setBusy(false); render(); analyse();
+}
+
+function play(uci) {
+  const grid = parseFen(st.fen);
+  return advance("/api/move", {game_id: st.game_id, uci}, {grid: applyMove(grid, uci), last: uci});
+}
+
+const step = () => advance("/api/step", {game_id: st.game_id});
+
+async function togglePlay() {
+  if (playing) { playing = false; updButtons(); return; }
+  playing = true; updButtons();
+  while (playing && st && !st.game_over) await step();
+  playing = false; updButtons();
+}
+
+(async () => {
+  try { opps = await api("/api/opponents"); }
+  catch (e) { $("err").textContent = "Could not load opponents: " + e.message; return; }
+  makePicker($("pw"), "White", true, false, "h");
+  makePicker($("pb"), "Black", true, false, opps.conditions.some(c => c.condition === 100) ? "c:100" : "b:0");
+  makePicker($("ph"), "Helper network", false, true, "c:100");
+  $("newBtn").onclick = newGame; $("undoBtn").onclick = undo;
+  $("flipBtn").onclick = () => { flip = !flip; render(); };
+  $("stepBtn").onclick = step; $("playBtn").onclick = togglePlay;
+  const saved = JSON.parse(localStorage.getItem("cs435play") || "{}");
+  for (const id of ["tSug", "tNet", "tSf"]) {
+    $(id).checked = !!saved[id];
+    $(id).onchange = () => { localStorage.setItem("cs435play", JSON.stringify(Object.fromEntries(["tSug", "tNet", "tSf"].map(i => [i, $(i).checked])))); analyse(); renderInfo(); };
+  }
+  $("ph").addEventListener("change", analyse);
+  newGame();
+})();
+</script>
+</body>
+</html>
