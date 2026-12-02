@@ -1,0 +1,17 @@
+\begin{tabular}{lrcrrr}
+\toprule
+Player & Elo & 95\% interval & Avg.\ cp loss & Blunders & Human move \\
+\midrule
+75\% supervised & 1140 & [1101, 1188] & 32.4 & 2.0\% & 50\% \\
+100\% supervised & 1134 & [1091, 1178] & 34.6 & 2.6\% & 53\% \\
+50\% supervised & 1101 & [1060, 1142] & 41.7 & 2.8\% & 49\% \\
+25\% supervised & 988 & [952, 1036] & 47.9 & 4.0\% & 50\% \\
+0\% supervised & 498 & [457, 536] & 124.3 & 12.2\% & 34\% \\
+\midrule
+Stockfish, 1,000 nodes & 1152 & [1113, 1194] & 37.9 & 2.8\% & 37\% \\
+Stockfish, 1 node & 661 & [618, 703] & 55.6 & 3.8\% & 38\% \\
+Human players & -- & -- & 87.2 & 7.6\% & -- \\
+Material-count search & 166 & [124, 206] & 343.1 & 43.0\% & 21\% \\
+Random moves & 0 & -- & 391.6 & 47.4\% & 7\% \\
+\bottomrule
+\end{tabular}
