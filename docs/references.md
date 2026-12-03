@@ -44,6 +44,9 @@ Add new sources here rather than in `decisions.md`, and point to them from decis
 - AlphaZero-style networks trained on Lichess games by rating band. A possible human-like opponent for evaluation.
 - Precedent for our low-clock filter (decision #10). Microsoft Research's write-up says Maia discarded moves made with less than 30 seconds left, since those moves are close to random: https://www.microsoft.com/en-us/research/?p=708031. The paper's methods section has the exact wording.
 
+**[Maia2]** Z. Tang, D. Jiao, R. McIlroy-Young, J. Kleinberg, S. Sen, A. Anderson. "Maia-2: A Unified Model for Human-AI Alignment in Chess." *NeurIPS*, 2024. arXiv:2409.20553. https://arxiv.org/abs/2409.20553 (authors, venue and arXiv number checked Dec 2, 2026). Code and models: the `maia2` Python package, https://github.com/CSSLab/maia2
+- One network for every rating level: a residual network with a skill-aware attention module that takes both players' ratings as input. We use the released "rapid" model as an outside human-like opponent and move-matching reference (`evaluation/extra_matches.py`, `evaluation/move_match.py`).
+
 **[CrazyAra]** J. Czech, M. Willig, A. Beyer, K. Kersting, J. Fürnkranz. "Learning to Play the Chess Variant Crazyhouse Above World Champion Level With Deep Neural Networks and Human Data." *Frontiers in Artificial Intelligence* 3:24, 2020. https://doi.org/10.3389/frai.2020.00024, arXiv:1908.06660
 - A chess-variant engine trained only with supervised learning on about 570,000 human games, which then beat the crazyhouse world champion. Shows how far human data alone can take an AlphaZero-style network.
 

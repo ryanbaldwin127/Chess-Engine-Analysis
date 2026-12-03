@@ -13,7 +13,9 @@ random mover pick the human's move?
 
 Player specs are match_runner.py's (random, sf:N, sf:N:P, material, ckpt:FILE for
 MCTS with a network), plus policy:FILE, the network's raw policy with no search,
-which is exactly what `val_top1` measures. `random` is scored by its expected value,
+which is exactly what `val_top1` measures, and Maia-2 from evaluation/extra_matches.py:
+maia2:R (both ratings set to R) or maia2:game (each position's real ratings, the way
+Maia-2 is meant to be used). `random` is scored by its expected value,
 the mean of 1 / (legal moves), rather than by sampling.
 
 Positions are the first --positions rows of the first val shard, in file order.
@@ -80,6 +82,19 @@ def _score_chunk(task):
     spec, rows = task
     if spec.startswith("policy:"):
         choose = lambda board, r: _policy_move(spec[7:], board, int(r["repetition_count"]))
+    elif spec == "maia2:game":
+        from maia2 import inference
+        from evaluation.extra_matches import build
+        maia = build("maia2:1500", seed=0)              # loads the model; ratings are set per position
+
+        def choose(board, r):
+            me, opp = (r["white_elo"], r["black_elo"]) if board.turn == chess.WHITE else (r["black_elo"], r["white_elo"])
+            probs, _ = inference.inference_each(maia.model, maia.prepared, board.fen(), me, opp)
+            return chess.Move.from_uci(next(iter(probs)))
+    elif spec.startswith("maia2:"):
+        from evaluation.extra_matches import build
+        player = build(spec, seed=0)
+        choose = lambda board, r: player.choose_move(board)
     else:
         player = match_runner.build_player(spec, seed=0)
         choose = lambda board, r: player.choose_move(board)
@@ -123,7 +138,10 @@ def main(argv=None):
     chunks = [rows[i:i + args.chunk] for i in range(0, len(rows), args.chunk)]
     with mp.get_context("spawn").Pool(args.workers, initializer=_init, initargs=(settings,)) as pool:
         for spec in args.players:
-            name = spec if spec.startswith("policy:") else match_runner.player_info(spec)[0]
+            if spec.startswith("maia2:"):
+                name = f"Maia2-rapid-{spec.split(':')[1]}"
+            else:
+                name = spec if spec.startswith("policy:") else match_runner.player_info(spec)[0]
             if spec.startswith(("policy:", "ckpt:")):
                 name = f"{spec.split(':')[0]}:{match_runner.player_info('ckpt:' + spec.split(':', 1)[1])[0]}"
             start = time.time()

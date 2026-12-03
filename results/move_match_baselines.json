@@ -198,5 +198,255 @@
       }
     },
     "seconds": 26.6
+  },
+  "Maia2-rapid-game": {
+    "spec": "maia2:game",
+    "positions": 20000,
+    "top1": 0.51545,
+    "stderr": 0.0035339339707280144,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.5016738402678145
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.5207860922146637
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.5237635705669481
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.5233644859813084
+      }
+    },
+    "seconds": 47.8
+  },
+  "Maia2-rapid-1100": {
+    "spec": "maia2:1100",
+    "positions": 20000,
+    "top1": 0.50425,
+    "stderr": 0.003535494570932482,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.5053403475211222
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.5106360004319188
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.4899879372738239
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.48286604361370716
+      }
+    },
+    "seconds": 43.8
+  },
+  "Maia2-rapid-1500": {
+    "spec": "maia2:1500",
+    "positions": 20000,
+    "top1": 0.51235,
+    "stderr": 0.003534543609141956,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.4991232265263829
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.5216499298131951
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.5117008443908323
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.5109034267912772
+      }
+    },
+    "seconds": 42.0
+  },
+  "Maia2-rapid-1900": {
+    "spec": "maia2:1900",
+    "positions": 20000,
+    "top1": 0.50685,
+    "stderr": 0.0035352904815502,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.48254423720707795
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.515927005722924
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.5215922798552473
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.5295950155763239
+      }
+    },
+    "seconds": 39.9
+  },
+  "Maia2-rapid-2200": {
+    "spec": "maia2:2200",
+    "positions": 20000,
+    "top1": 0.5007,
+    "stderr": 0.0035356188326835375,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.47505180934162283
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.5082604470359572
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.5211097708082026
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.5202492211838006
+      }
+    },
+    "seconds": 40.7
+  },
+  "policy:condition_100/n_eval_000008100000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_100/weights/n_eval_000008100000000.pt",
+    "positions": 20000,
+    "top1": 0.54885,
+    "stderr": 0.0035187075667277336,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.5378606727243743
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.5557715149551884
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.5519903498190591
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.5233644859813084
+      }
+    },
+    "seconds": 19.9
+  },
+  "policy:condition_75/n_eval_000008100000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_75/weights/n_eval_000008100000000.pt",
+    "positions": 20000,
+    "top1": 0.475,
+    "stderr": 0.0035312000040600123,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.4463574047505181
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.48050966418313357
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.5049457177322075
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.48909657320872274
+      }
+    },
+    "seconds": 18.3
+  },
+  "policy:condition_50/n_eval_000008100000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_50/weights/n_eval_000008100000000.pt",
+    "positions": 20000,
+    "top1": 0.46425,
+    "stderr": 0.003526573224950184,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.4433285509325681
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.4687398769031422
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.48516284680337757
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.4735202492211838
+      }
+    },
+    "seconds": 17.6
+  },
+  "policy:condition_25/n_eval_000008100000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_25/weights/n_eval_000008100000000.pt",
+    "positions": 20000,
+    "top1": 0.4622,
+    "stderr": 0.0035255041425267036,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.44316913757372867
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.4669042220062628
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.47937273823884197
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.4766355140186916
+      }
+    },
+    "seconds": 17.5
+  },
+  "policy:condition_0/n_eval_000008100000000": {
+    "spec": "policy:/s/bach/a/class/cs435/cs435a/chess-zero/checkpoints/final/condition_0/weights/n_eval_000008100000000.pt",
+    "positions": 20000,
+    "top1": 0.27925,
+    "stderr": 0.003172376880787289,
+    "by_rating": {
+      "1000-1400": {
+        "positions": 6273,
+        "top1": 0.29858122110632873
+      },
+      "1400-1800": {
+        "positions": 9261,
+        "top1": 0.27254076233668073
+      },
+      "1800-2200": {
+        "positions": 4145,
+        "top1": 0.26441495778045837
+      },
+      "2200-4000": {
+        "positions": 321,
+        "top1": 0.2866043613707165
+      }
+    },
+    "seconds": 17.8
   }
 }
