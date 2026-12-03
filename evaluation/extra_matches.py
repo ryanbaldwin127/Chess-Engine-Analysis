@@ -16,6 +16,12 @@ Search and time variants of our own networks (no search noise, as in every match
                       speed so far times SEC (the search stops after a set number of simulations, not on a
                       clock); the mean seconds and simulations per move are recorded with each game
     sftime:SEC        Stockfish with SEC seconds per move, one thread (engine-tournament style)
+    policy:FILE       the network's most likely legal move with no search, the way Maia plays
+
+Maia-2 with search, to separate the network from the search when comparing with our models:
+
+    maia2mcts:R:SIMS  our MCTS (as in the round robin, c_puct 1.25, no noise) with Maia-2's policy as the priors
+                      and its value head as the evaluation, both at rating R
 
 Each player plays each opponent and each other player (unless --no-round-robin) on every opening, twice with the colours swapped (like
 match_runner's --anchors mode, plus a round robin among --players). Other specs are match_runner's, built by its
@@ -55,6 +61,13 @@ def info(spec):
         suffix = f"@{amount}sims" if kind == "deep" else f"@{amount}s"
         setting = {"simulations": int(amount)} if kind == "deep" else {"seconds": float(amount)}
         return base + suffix, {**meta, "spec": spec, "kind": kind, **setting}
+    if spec.startswith("policy:"):
+        base, meta = player_info("ckpt:" + spec.split(":", 1)[1])
+        return base + "@policy", {**meta, "spec": spec, "kind": "policy", "simulations": 0}
+    if spec.startswith("maia2mcts:"):
+        _, rating, sims = spec.split(":")
+        return f"Maia2-rapid-{rating}@{sims}sims", {"spec": spec, "kind": "maia2-mcts", "rating": int(rating),
+                                                    "simulations": int(sims)}
     if spec.startswith("sftime:"):
         return f"Stockfish-{spec.split(':')[1]}s", {"spec": spec, "kind": "stockfish-time", "seconds": spec.split(":")[1]}
     return player_info(spec)
@@ -129,14 +142,77 @@ class Maia2Player:
         pass
 
 
+class PolicyPlayer:
+    """The legal move with the highest prior from `evaluator`; no search."""
+
+    def __init__(self, evaluator, name):
+        self.evaluator, self.name = evaluator, name
+
+    def choose_move(self, board):
+        (moves, _, priors), = self.evaluator([board])[0]
+        return moves[int(priors.argmax())]
+
+    def close(self):
+        pass
+
+
+class Maia2Evaluator:
+    """A chesszero.mcts evaluator backed by Maia-2: priors from its move head over our legal moves, value from its
+    value head. Maia-2 sees the board mirrored so the side to move is White, and its value is from the side to
+    move's view, the same convention as ours."""
+
+    def __init__(self, model, prepared, rating):
+        import torch
+        from maia2.utils import map_to_category
+        self.model, self.torch = model, torch
+        self.moves_dict, elo_dict, _ = prepared
+        self.elo = map_to_category(rating, elo_dict)
+        self.device = next(model.parameters()).device
+
+    def __call__(self, boards):
+        from chesszero.encoding import legal_moves_and_indices
+        from chesszero.mcts import _softmax
+        from maia2.utils import board_to_tensor, mirror_move
+        torch = self.torch
+        legal = [legal_moves_and_indices(b) for b in boards]
+        x = torch.stack([board_to_tensor(b if b.turn == chess.WHITE else b.mirror()) for b in boards]).to(self.device)
+        elo = torch.full((len(boards),), self.elo, dtype=torch.long, device=self.device)
+        with torch.no_grad():
+            logits, _, value = self.model(x, elo, elo)
+        logits, value = logits.float().cpu().numpy(), value.float().reshape(-1).clamp(-1, 1).cpu().numpy()
+        out = []
+        for b, (moves, idx), row in zip(boards, legal, logits):
+            ucis = [m.uci() if b.turn == chess.WHITE else mirror_move(m.uci()) for m in moves]
+            out.append((moves, idx, _softmax(row[[self.moves_dict[u] for u in ucis]])))
+        return out, value
+
+
+def _maia_model():
+    if "model" not in _MAIA:
+        from maia2 import inference, model
+        from chesszero.config import load_config
+        root = Path(load_config()["paths"]["shared_disk"]) / "engines" / "maia2"
+        m = model.from_pretrained(type="rapid", device="gpu" if match_runner._SETTINGS.get("device") == "cuda"
+                                  else "cpu", save_root=str(root))
+        _MAIA["model"] = (m.eval(), inference.prepare())
+    return _MAIA["model"]
+
+
 def build(spec, seed):
-    if spec.startswith(("deep:", "timed:", "sftime:")):
+    if spec.startswith(("deep:", "timed:", "sftime:", "policy:", "maia2mcts:")):
         if spec not in _EXTRA:  # cache per worker, like match_runner's players
             name = info(spec)[0]
             if spec.startswith("deep:"):
                 from chesszero.players import MCTSPlayer
                 _, sims, path = spec.split(":", 2)
                 _EXTRA[spec] = MCTSPlayer(_evaluator(path), simulations=int(sims), c_puct=1.25, name=name)
+            elif spec.startswith("policy:"):
+                _EXTRA[spec] = PolicyPlayer(_evaluator(spec.split(":", 1)[1]), name)
+            elif spec.startswith("maia2mcts:"):
+                from chesszero.players import MCTSPlayer
+                _, rating, sims = spec.split(":")
+                _EXTRA[spec] = MCTSPlayer(Maia2Evaluator(*_maia_model(), int(rating)), simulations=int(sims),
+                                          c_puct=1.25, name=name)
             elif spec.startswith("timed:"):
                 _, sec, path = spec.split(":", 2)
                 _EXTRA[spec] = TimedMCTSPlayer(_evaluator(path), sec, name)
@@ -146,14 +222,7 @@ def build(spec, seed):
     if not spec.startswith("maia2:"):
         return build_player(spec, seed=seed)
     if spec not in _MAIA:
-        if "model" not in _MAIA:
-            from maia2 import inference, model
-            from chesszero.config import load_config
-            root = Path(load_config()["paths"]["shared_disk"]) / "engines" / "maia2"
-            m = model.from_pretrained(type="rapid", device="gpu" if match_runner._SETTINGS.get("device") == "cuda"
-                                      else "cpu", save_root=str(root))
-            _MAIA["model"] = (m.eval(), inference.prepare())
-        m, prepared = _MAIA["model"]
+        m, prepared = _maia_model()
         _MAIA[spec] = Maia2Player(m, prepared, int(spec.split(":")[1]), maia2_name(spec))
     return _MAIA[spec]
 

@@ -38,7 +38,7 @@ chess-zero/
 │   ├── match_runner.py     # round-robin games + Elo
 │   ├── move_analysis.py    # Stockfish scoring, best/worst tables (Spark)
 │   ├── move_match.py       # reference players' move-matching on the human val rows (#37)
-│   ├── extra_matches.py    # outside players (Maia-2), more search, time limits; rated with match_runner (#38)
+│   ├── extra_matches.py    # outside players (Maia-2, also with our search), more search, policy only, time limits; rated with match_runner (#38)
 │   ├── mate_puzzles.py
 │   └── opening_analysis.py
 │
@@ -56,6 +56,7 @@ chess-zero/
 │   ├── results_figures.ipynb  # Elo and move quality against compute, final results table -> figures/results/
 │   ├── match_results.ipynb # all matches in one rating list: standings, head to head, search, game endings
 │   ├── export_match_results.py  # match folders on the shared folder -> results/match_*.csv for that notebook
+│   ├── architecture.ipynb  # our network drawn, next to AlphaZero/Maia-1/Maia-2, how Maia was made, why we beat Maia-2 -> figures/architecture/
 │   └── train_demo_net.py   # 10-minute small network for the MCTS figures (not the real learner)
 │
 ├── results/
