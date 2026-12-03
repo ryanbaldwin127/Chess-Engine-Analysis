@@ -57,7 +57,7 @@ chess-zero/
 │   ├── match_results.ipynb # all matches in one rating list: standings, head to head, search, game endings
 │   ├── export_match_results.py  # match folders on the shared folder -> results/match_*.csv for that notebook
 │   ├── export_trunk_curve.py  # the 100% run's validation and training curve -> results/trunk_curve.csv (results_figures.ipynb)
-│   ├── architecture.ipynb  # our network drawn, next to AlphaZero/Maia-1/Maia-2, how Maia was made, why we beat Maia-2 -> figures/architecture/
+│   ├── architecture.ipynb  # our network and its move encoding drawn, next to AlphaZero/Maia-1/Maia-2, how Maia was made, why we beat Maia-2 -> figures/architecture/
 │   └── train_demo_net.py   # 10-minute small network for the MCTS figures (not the real learner)
 │
 ├── results/
