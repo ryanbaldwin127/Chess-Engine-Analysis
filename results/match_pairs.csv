@@ -725,3 +725,18 @@ deep search,Stockfish-nodes4000,condition_50/n_eval_000008100000000@1600sims,24,
 1 s per move,Stockfish-0.01s,condition_75/n_eval_000008100000000@1s,24,20,4,0,0.9167,76.0,20,4,0,0,0,0
 1 s per move,Stockfish-nodes1000,condition_75/n_eval_000008100000000@1s,24,6,9,9,0.4375,114.6,15,9,0,0,0,0
 1 s per move,Stockfish-nodes4000,condition_75/n_eval_000008100000000@1s,24,20,3,1,0.8958,100.5,21,3,0,0,0,0
+fill-in,Stockfish-nodes2000,condition_0/n_eval_000008100000000,24,23,1,0,0.9792,52.0,23,1,0,0,0,0
+fill-in,Stockfish-nodes2000,condition_25/n_eval_000008100000000,24,17,7,0,0.8542,90.3,17,7,0,0,0,0
+fill-in,Stockfish-nodes2000,condition_50/n_eval_000008100000000,24,22,2,0,0.9583,97.1,22,1,0,0,0,1
+fill-in,Random,Stockfish-nodes2000,24,0,0,24,0.0,29.9,24,0,0,0,0,0
+fill-in,Material-MCTS,Stockfish-nodes2000,24,0,1,23,0.0208,35.1,23,1,0,0,0,0
+fill-in,Stockfish-nodes1,Stockfish-nodes2000,24,0,0,24,0.0,61.4,24,0,0,0,0,0
+fill-in,Maia2-rapid-2200,Stockfish-nodes2000,24,0,0,24,0.0,79.3,24,0,0,0,0,0
+fill-in,Stockfish-nodes4000,condition_0/n_eval_000008100000000,24,24,0,0,1.0,55.5,24,0,0,0,0,0
+fill-in,Stockfish-nodes4000,condition_25/n_eval_000008100000000,24,19,5,0,0.8958,77.8,19,5,0,0,0,0
+fill-in,Stockfish-nodes4000,condition_50/n_eval_000008100000000,24,17,5,2,0.8125,86.2,19,5,0,0,0,0
+fill-in,Random,Stockfish-nodes4000,24,0,1,23,0.0208,26.7,23,1,0,0,0,0
+fill-in,Material-MCTS,Stockfish-nodes4000,24,0,2,22,0.0417,25.9,22,2,0,0,0,0
+fill-in,Stockfish-nodes1,Stockfish-nodes4000,24,0,0,24,0.0,56.8,24,0,0,0,0,0
+fill-in,Maia2-rapid-2200,Stockfish-nodes4000,24,0,0,24,0.0,86.2,24,0,0,0,0,0
+fill-in,Maia2-rapid-2200,Random,24,23,1,0,0.9792,28.1,23,1,0,0,0,0
