@@ -49,8 +49,9 @@ self-play phase, and the trunk itself continues to B as the 100% condition.
 
 ![The final run over time](../figures/system/run_timeline.svg)
 
-*The final run, one row per process (x: hours since launch). The trunk reached 0.25·B, 0.5·B and 0.75·B at
-6.5, 13.0 and 19.6 hours, and each branched condition's learner started from that checkpoint (dotted lines).
+*The final run, one band per condition, as tall as its number of workers (x: hours since launch). The trunk
+reached 0.25·B, 0.5·B and 0.75·B at 6.5, 13.0 and 19.6 hours, and each branched condition's learner started
+from that checkpoint (arrows).
 Until then, that condition's workers played for condition 0 (`--fallback-run-dir`, decision #32): 2,904 of
 condition 0's 4,878 game files came from them, so no worker sat idle waiting for the trunk. All conditions
 reached B within 0.4 hours of each other, 42.6 hours after launch, except condition 0, which had the most
@@ -68,8 +69,9 @@ following decision #25.
 
 ![The self-play loop](../figures/system/selfplay_loop.svg)
 
-*One round of the hand-off between a worker and its condition's learner, with the final run's measured numbers.
-The two loops run independently; the shared folder is the only thing they share.*
+*The hand-off between a condition's workers and its learner as a cycle, numbered as in the system figure. Black
+says what happens; blue numbers were measured in the final run (medians over all game files). Neither side waits
+for the other; the two files are all they share.*
 
 - **Workers** load the newest weights before each batch, play many games in
   lockstep with batched network calls, and write one file per batch (128 games,
