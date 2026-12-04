@@ -50,9 +50,11 @@ chess-zero/
 │   ├── plots.py            # Elo vs compute, training curves, scaling curves
 │   ├── data_stats.py       # summarize the human-game data into results/data_stats_<month>.json
 │   ├── pipeline_figures.ipynb  # data-pipeline figures and counts table -> figures/pipeline/
+│   ├── system_figures.ipynb    # the training system: machines and files, the final run hour by hour, the self-play loop -> figures/system/
 │   ├── mcts_figures.ipynb  # how the search works, noise, temperature, throughput -> figures/mcts/
 │   ├── training_curves.ipynb  # a run's validation, losses, self-play games, system metrics -> figures/training/ (pilot; RUN=final gives training_curves_final.ipynb)
 │   ├── checkpoint_drift.py # how much the network changes between nearby checkpoints (what staleness costs)
+│   ├── staleness_effect.py # how much stale weights change self-play training targets, and whether for the worse -> results/staleness_effect.csv
 │   ├── results_figures.ipynb  # Elo and move quality against compute, final results table -> figures/results/
 │   ├── match_results.ipynb # all matches in one rating list: standings, head to head, search, game endings
 │   ├── export_match_results.py  # match folders on the shared folder -> results/match_*.csv for that notebook

@@ -11,36 +11,21 @@ Sources are cited by key from [references.md](references.md).
 ## 1. Overview
 
 Each condition has **one learner**, the only stateful process, and **many
-stateless self-play workers**, one per fish machine GPU. They never talk to each
-other directly. Every hand-off is a file on the shared folder, a department NFS
+stateless self-play workers**, several per fish machine GPU (four in the final run).
+They never talk to each other directly. Every hand-off is a file on the shared folder, a department NFS
 drive that every lab machine mounts. The human data is produced separately by Spark
 on our own clusters and copied to the same folder (decision #7).
 
-```mermaid
-flowchart LR
-  subgraph spark["Our Spark clusters (HDFS)"]
-    F[filter_games.py] --> R[make_rows.py]
-  end
-  subgraph shared["Shared folder (NFS, group cs435a)"]
-    D[("data/rows<br/>train and val shards")]
-    W[("weights/latest.pt<br/>version v")]
-    I[("inbox/<br/>self-play game files")]
-    C[("checkpoints/<br/>full learner state")]
-  end
-  subgraph fish["Fish machines (one GPU each)"]
-    S1[Self-play worker]
-    S2[Self-play worker]
-    SN[More workers]
-    L[Learner]
-  end
-  R -->|copy out of HDFS| D
-  D -->|supervised phase| L
-  W -->|load latest| S1 & S2 & SN
-  S1 & S2 & SN -->|write temp, rename| I
-  I -->|ingest each file once| L
-  L -->|write temp, rename| W
-  L -->|at fixed n_eval values| C
-```
+![The system in the final run](../figures/system/system_overview.svg)
+
+*The final run (decision #32), machines in condition order: the trunk (100% condition) trained on the human
+rows on barracuda; the other seven machines ran 28 self-play workers, labelled with the condition they played
+for, and the four self-play learners. Every arrow is a file on the shared folder, numbered in the order of one
+round: the learner writes the weights, workers read them and write game files, the learner reads those, saves a
+checkpoint every B/100 and writes `DONE` at B. The table (bottom left) counts the workers playing for each
+condition at launch, as each branched learner started (6.5, 13.0, 19.6 h) and once condition 0 finished (28.6 h):
+all 28 began on condition 0 and moved to their own condition as its learner appeared. Drawn by
+`analysis/system_figures.ipynb`.*
 
 This is an **actor-learner** architecture. It's the same shape as Ape-X, where many
 actors fill a replay memory that one learner trains from and periodically sends new
@@ -55,25 +40,22 @@ any process crashing, and leave a record we can analyse afterwards.
 
 ## 2. A run's lifecycle
 
-**Built:** `chesszero/budget.py`. **Proposed:** branching (decision #24).
+**Built:** `chesszero/budget.py`, branching (decision #24) and the launcher (`training/launch.py`, #32).
 
 The budget B is counted in network evaluations (decision #1). A run trains on human
-rows until n_eval reaches p·B, then plays itself until n_eval reaches B. If
-branching is adopted, one supervised run (the "trunk") serves every condition from
-25% up: its checkpoints at 0.25·B, 0.5·B and 0.75·B each continue as a condition's
+rows until n_eval reaches p·B, then plays itself until n_eval reaches B. With
+branching, one supervised run (the "trunk") serves every condition from 25% up: its checkpoints at 0.25·B, 0.5·B and 0.75·B each continue as a condition's
 self-play phase, and the trunk itself continues to B as the 100% condition.
 
-```mermaid
-flowchart LR
-  R0([random weights]) -->|supervised| T25[trunk at 0.25·B]
-  T25 -->|supervised| T50[trunk at 0.5·B]
-  T50 -->|supervised| T75[trunk at 0.75·B]
-  T75 -->|supervised| T100["trunk at B<br/>100% condition"]
-  R0 -->|self-play| E0["B: 0% condition"]
-  T25 -->|self-play| E25["B: 25% condition"]
-  T50 -->|self-play| E50["B: 50% condition"]
-  T75 -->|self-play| E75["B: 75% condition"]
-```
+![The final run over time](../figures/system/run_timeline.svg)
+
+*The final run, one band per condition, as tall as its number of workers (x: hours since launch). The trunk
+reached 0.25·B, 0.5·B and 0.75·B at 6.5, 13.0 and 19.6 hours, and each branched condition's learner started
+from that checkpoint (arrows).
+Until then, that condition's workers played for condition 0 (`--fallback-run-dir`, decision #32): 2,904 of
+condition 0's 4,878 game files came from them, so no worker sat idle waiting for the trunk. All conditions
+reached B within 0.4 hours of each other, 42.6 hours after launch, except condition 0, which had the most
+workers early and finished at 28.6 hours.*
 
 Checkpoints fall at multiples of `checkpoint_every`, the same n_eval values in every
 condition, and B is a multiple of 4 × `checkpoint_every`, so every switch point is a
@@ -82,32 +64,18 @@ keeps its count, so it starts at p·B rather than 0.
 
 ## 3. The self-play loop
 
-**Decided** in decision #25; to be implemented in `training/selfplay_worker.py` and
-`training/train_selfplay.py`.
+**Built:** `training/selfplay_worker.py` (decision #30) and `training/train_selfplay.py` (#31),
+following decision #25.
 
-```mermaid
-sequenceDiagram
-  participant W as Self-play worker
-  participant FS as Shared folder
-  participant L as Learner
-  L->>FS: write weights to a temp file, rename to latest.pt (version v)
-  loop each batch of games
-    W->>FS: read latest.pt (whatever version is current)
-    W->>W: play the batch with MCTS, counting network evaluations
-    W->>FS: write the game file to a temp name, rename into inbox/
-  end
-  loop learner steps
-    L->>FS: list inbox/, skip files already ingested
-    L->>L: count the file in the budget, add its positions to the replay window
-    L->>L: train up to selfplay_samples_allowed() samples
-    L->>FS: publish new weights every few steps
-  end
-  L->>FS: checkpoint: weights, optimizer, budget, ingested-file list
-```
+![The self-play loop](../figures/system/selfplay_loop.svg)
+
+*The hand-off between a condition's workers and its learner as a cycle, numbered as in the system figure. Black
+says what happens; blue numbers were measured in the final run (medians over all game files). Neither side waits
+for the other; the two files are all they share.*
 
 - **Workers** load the newest weights before each batch, play many games in
-  lockstep with batched network calls, and write one file per batch (tens to a few
-  hundred games). Each file records the worker's host, the weights version it
+  lockstep with batched network calls, and write one file per batch (128 games,
+  about 5 minutes of play in the final run). Each file records the worker's host, the weights version it
   played with, the network evaluations it used, games, plies, and start and end
   times (decision #25).
 - **The learner** is the only process that changes shared state. It ingests game
@@ -196,6 +164,19 @@ log (decision #25).
 | Inbox backlog | Unread files over time (the learner is the bottleneck) | Learner log |
 | Discarded work | Evaluations and games that never reached training | `Budget.discarded_*` |
 | Wall time per condition | Real time to spend B, checked against the pilot's forecast | Checkpoint timestamps |
+
+**In the final run** (figure `figures/training/final_distributed`, from `analysis/training_curves_final.ipynb`;
+timeline above):
+- **Throughput:** a median 4,635 evaluations per second per worker, 28 workers.
+- **Staleness:** the oldest position in a file was played a median 18 minutes (93 weight versions) before the
+  learner trained on it; over all positions, the mean is 8 minutes.
+- **Ingest lag:** a median 2.8 s from a file being written to being ingested (95th percentile 6-9 s), so NFS
+  visibility delays didn't matter.
+- **Who waited:** the learners spent 58-85% of their time waiting for data, and the inbox never held more than 5
+  unread files, so the workers were the bottleneck, as planned: more machines would have bought more B.
+- **Work after B:** 30 files (1,853 games, about 0.1% of the self-play evaluations) arrived after their condition
+  reached B and weren't counted; no process failed or was restarted.
+- **Wall time:** 42.6 hours against a forecast of 44 (decision #32).
 
 ## 7. Alternatives we considered
 
