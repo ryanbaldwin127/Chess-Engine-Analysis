@@ -22,7 +22,10 @@ on our own clusters and copied to the same folder (decision #7).
 rows on barracuda; the other seven machines ran 28 self-play workers, labelled with the condition they played
 for, and the four self-play learners. Every arrow is a file on the shared folder, numbered in the order of one
 round: the learner writes the weights, workers read them and write game files, the learner reads those, saves a
-checkpoint every B/100 and writes `DONE` at B. Drawn by `analysis/system_figures.ipynb`.*
+checkpoint every B/100 and writes `DONE` at B. The table (bottom left) counts the workers playing for each
+condition at launch, as each branched learner started (6.5, 13.0, 19.6 h) and once condition 0 finished (28.6 h):
+all 28 began on condition 0 and moved to their own condition as its learner appeared. Drawn by
+`analysis/system_figures.ipynb`.*
 
 This is an **actor-learner** architecture. It's the same shape as Ape-X, where many
 actors fill a replay memory that one learner trains from and periodically sends new
