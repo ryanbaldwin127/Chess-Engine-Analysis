@@ -20,8 +20,9 @@ on our own clusters and copied to the same folder (decision #7).
 
 *The final run (decision #32), machines in condition order: the trunk (100% condition) trained on the human
 rows on barracuda; the other seven machines ran 28 self-play workers, labelled with the condition they played
-for, and the four self-play learners. Every arrow is a file on the shared folder. Drawn by
-`analysis/system_figures.ipynb`.*
+for, and the four self-play learners. Every arrow is a file on the shared folder, numbered in the order of one
+round: the learner writes the weights, workers read them and write game files, the learner reads those, saves a
+checkpoint every B/100 and writes `DONE` at B. Drawn by `analysis/system_figures.ipynb`.*
 
 This is an **actor-learner** architecture. It's the same shape as Ape-X, where many
 actors fill a replay memory that one learner trains from and periodically sends new
