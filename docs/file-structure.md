@@ -39,8 +39,8 @@ chess-zero/
 │   ├── move_analysis.py    # Stockfish scoring, best/worst tables (Spark)
 │   ├── move_match.py       # reference players' move-matching on the human val rows (#37)
 │   ├── extra_matches.py    # outside players (Maia-2, also with our search), more search, policy only, time limits; rated with match_runner (#38)
-│   ├── mate_puzzles.py
-│   └── opening_analysis.py
+│   ├── mate_puzzles.py     # sacrifice mates from the Lichess puzzle database, solved vs simulations per player (#27) -> results/puzzles/
+│   └── opening_analysis.py # what the final models play from the start vs human games (#39) -> results/openings/
 │
 ├── experiments/
 │   ├── pilot.py            # plan a run: machines and hours -> B, workers per condition, forecast (#32)
@@ -57,6 +57,7 @@ chess-zero/
 │   ├── match_results.ipynb # all matches in one rating list: standings, head to head, search, game endings
 │   ├── export_match_results.py  # match folders on the shared folder -> results/match_*.csv for that notebook
 │   ├── export_trunk_curve.py  # the 100% run's validation and training curve -> results/trunk_curve.csv (results_figures.ipynb)
+│   ├── puzzles_openings.ipynb  # sacrifice mates vs simulations and the models' openings (#27, #39) -> figures/results/
 │   ├── architecture.ipynb  # our network and its move encoding drawn, next to AlphaZero/Maia-1/Maia-2, how Maia was made, why we beat Maia-2 -> figures/architecture/
 │   └── train_demo_net.py   # 10-minute small network for the MCTS figures (not the real learner)
 │

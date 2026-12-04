@@ -1,0 +1,7 @@
+player,line
+ours-0,d4 a5 a3 d5 h4 e6 e4 dxe4 f3 h6
+ours-25,e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7
+ours-50,e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 Bd3 Be7
+ours-75,e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 Bd3 Bd6
+ours-100,e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 O-O O-O
+Maia2-1500,e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Bxc6 Bxc6

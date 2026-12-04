@@ -356,13 +356,19 @@ Entries 12–20 come from reviewing Cam's notes on his Ultimate Tic-Tac-Toe Alph
 ## 27. Probe: how many simulations a model needs to find a sacrifice
 
 - **Date:** Nov 28, 2026
-- **Status:** Open (proposed by Ryan). Build the position set before the pilot, so the pilot model can be measured.
+- **Status:** Done Dec 3 for the final models (Ryan; Kylie owns the evaluation folder but hadn't started it and didn't answer, so Ryan wrote it with the report due Dec 4). `evaluation/mate_puzzles.py`; results and figure in `analysis/puzzles_openings.ipynb`. Results below, after the plan.
 - **Idea:** a value function sees a sacrifice as losing material, so a search guided only by values needs many simulations to see the mate behind it (the horizon effect, #26: the material baseline needs about 3,000 simulations for a mate in two that starts with a rook sacrifice). A good policy fixes this by giving the forcing move a high prior, so the search looks at it early. How few simulations a model needs to find such mates measures whether its policy has learned to look at forcing moves, separately from playing strength. `analysis/mcts_figures.ipynb` (figure `sacrifice_by_simulations`) shows the effect on one position: a hand-made prior that favours checks finds the mate in about 100 simulations.
 - **Plan:**
   - A fixed set of positions where the only winning first move gives up material and leads to a forced mate (or a large material gain), checked with a brute-force solver or Stockfish. Source: the Lichess puzzle database [Lichess] (`lichess_db_puzzle.csv.zst`, about 6.2 million puzzles, CC0; checked Nov 28, 2026). Take puzzles whose `Themes` include `sacrifice` and `mateIn2` or `mateIn3` (theme keys from lila's `translation/source/puzzleTheme.xml`), filter by `Popularity` and `NbPlays`, and sample a few hundred across `Rating`. Format: `FEN` is the position *before* the opponent's move and the first move in `Moves` (UCI) is that move; apply it to get the probe position, and the second move is the answer. No need to search our own games for sacrifices.
   - For each model, search each position at 25, 50, 100, 200, 400, 800, 1,600 and 3,200 simulations, without noise, and record whether the most-visited move is the winning one and its share of the visits.
   - Report the share of positions solved at each simulation count, with the material baseline and uniform priors as reference lines, for the pilot model and each condition's final model (and at each checkpoint, if cheap). This could show whether supervised pre-training (which learns human moves, including human sacrifices) or self-play gives a policy that points the search at forcing moves sooner.
 - **Cost:** a few hundred positions × 8 simulation counts × at most 3,200 simulations is a few million evaluations per model, minutes on one GPU, and outside the training budget (evaluation, like Elo matches).
+- **What was run (Dec 3):** 327 puzzles (`results/puzzles/puzzle_set.csv`): `sacrifice` and `mateIn2` (156) or `mateIn3` (171), Popularity ≥ 80, NbPlays ≥ 1,000, about 19 per 200-point rating band from 1000 to 2800 for each length (only 4 mates in 2 rated 2600+ passed). Solved = the most-visited move is the puzzle's first move (Lichess puzzles have one winning first move). Players: the five final models; Maia-2 rapid at 2000 and 1100 with our search (its move and value heads, as `maia2mcts` in #38); uniform priors with value 0; the material baseline. Simulations 0 (the policy's top move), 25 to 3,200. About 3 minutes per player on blowfish.
+- **Results** (share solved, no search / 100 simulations / 3,200): 0% 1 / 2 / 6%; 25% 14 / 33 / 52%; 50% 17 / 43 / 67%; 75% 18 / 49 / 68%; 100% 22 / 51 / 74%; Maia-2 2000 23 / 50 / 71%; Maia-2 1100 22 / 45 / 68%; uniform – / 10 / 62%; material – / 3 / 16% (12% at 25 simulations).
+  - **More human data, a policy that finds sacrifices sooner,** in the same order at every simulation count and puzzle-rating band, unlike Elo, where 75% and 100% tie.
+  - **The 0% model is worse than uniform priors:** its policy's median prior on the answer is 0.9% (uniform about 3%), and its value calls the sacrifice losing, so the answer gets 5% of the visits at 3,200 simulations, against 46% with uniform priors.
+  - **The horizon effect** shows in the material baseline: 12% at 25 simulations, 3% at 100, because a short search sees the material lost but not the mate.
+  - **Maia-2 without search** (how Maia plays) finds 23%, like our trunk's policy; with our search it tracks the trunk. Its network can find these mates, but not at a glance.
 
 ## 28. The supervised learner: optimizer, schedule, checkpoints
 
@@ -537,3 +543,19 @@ Human moves (Lichess 1000+) average 87, between the final condition-0 model and 
   - Elo with no search → with 100 simulations: 0% 292 → 468; 25% 650 → 997; 50% 679 → 1101; 75% 679 → 1135; 100% 636 → 1138; Maia-2 2000+ 662 → 1131 (intervals about ±50). Head to head: the trunk's policy 6-8-10 against Maia-2, the 75% policy 11-8-5; Maia-2 with search 7-9-8 against the trunk with search.
   - **Reading it:** without search our human-trained networks and Maia-2 are level, and with the same search they are level again. Our win over Maia-2 in the matches above comes from search, not from network size (Maia-2 is 9× larger), data (it trained on about 3× more positions) or our recipe. Self-play after the supervised phase didn't measurably change the raw policy's strength. Write-up and figures: `analysis/architecture.ipynb`.
 - **Alternatives:** Maia-1 and Leela Chess Zero networks ([Maia], [Lc0]) need the lc0 engine built from source, without CUDA on these machines; not done for time. Stockfish's own calibrated strength setting (`UCI_Elo`, time-based, so less reproducible) as anchors; not needed to show the gap. Openings from an engine-testing book with more imbalance would spread the top of the ladder.
+
+## 39. What the final models play from the starting position
+
+- **Date:** Dec 3, 2026
+- **Status:** Done (Ryan; in place of Kylie's planned `opening_analysis.py`, which had no written plan). `evaluation/opening_analysis.py`; figure in `analysis/puzzles_openings.ipynb`.
+- **Why:** every Elo match starts from one of 12 set openings (#33), so the matches never show what a model plays on its own. Playing the 0% model in the GUI, Ryan saw it open with a- and h-pawn pushes.
+- **Method:**
+  - First move: each final model's policy at the starting position, exactly, against how often humans play each first move (ply 0 of 40 of the 400 shuffled validation shards: 125,604 games).
+  - Move types over the first 10 plies: 2,000 openings sampled from each policy at temperature 1 (also 2), each move sorted as centre pawn (d, e), flank pawn (c, f), wing pawn (a, b, g, h), knight or other, against every human move at those plies.
+  - The line each model plays: 100-simulation search from the start, no noise, as in the GUI.
+- **Results:**
+  - **0%:** a nearly flat first move (top 1.d4 at 10%, humans 1.e4 at 65%); 37% of its first 10 plies are wing-pawn moves (humans 7%); its line is 1.d4 a5 2.a3 d5 3.h4 e6. Self-play never learned the opening, where a game's final result says least about any one move.
+  - **100%:** matches the human data (1.e4 66%, 1.d4 24%, wing pawns 7%); plays an Italian Game (1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d3 Bc5 5.O-O O-O).
+  - **25-75%:** 1.e4 still on top (44-58%) and real openings, but wing pawns at 11-14%, about twice the human rate: self-play drifted them partway toward the 0% model's style.
+  - Temperature 2 flattens every model toward the 0% model's spread and adds little.
+- **Maia-2 left out:** its training skips the first 10 plies of every game (`first_n_moves: 10` in the released `config.yaml`, engines/maia2 on the shared folder), so its opening moves (1.Nf3 33%, 1.Nc3 24%, 1.Na3 8%) are outside what it was trained on.
