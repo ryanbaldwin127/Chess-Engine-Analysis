@@ -1,0 +1,574 @@
+player,family,share,mean_depth
+Human,Sicilian Defense,0.095,4.8542
+Human,Queen's Pawn Game,0.0916,3.3219
+Human,Italian Game,0.0744,7.302
+Human,French Defense,0.0624,5.1025
+Human,Caro-Kann Defense,0.0579,4.886
+Human,Scandinavian Defense,0.0486,4.3677
+Human,King's Pawn Game,0.0405,3.4259
+Human,Philidor Defense,0.0328,5.2489
+Human,Scotch Game,0.0316,7.3439
+Human,Ruy Lopez,0.028,6.9054
+Human,English Opening,0.0266,3.3371
+Human,Queen's Gambit Declined,0.0248,5.6512
+Human,Bishop's Opening,0.0225,3.96
+Human,Four Knights Game,0.0207,7.4396
+Human,Pirc Defense,0.0195,4.2718
+Human,Petrov's Defense,0.0177,5.8475
+Human,Indian Defense,0.0176,3.2336
+Human,Zukertort Opening,0.015,2.5833
+Human,Modern Defense,0.0138,3.6341
+Human,Vienna Game,0.0136,4.3004
+Human,Englund Gambit,0.0123,3.6829
+Human,Nimzowitsch Defense,0.0118,4.1392
+Human,Van't Kruijs Opening,0.0115,1.0
+Human,Queen's Gambit Accepted,0.0104,5.3445
+Human,Horwitz Defense,0.0101,2.0
+Human,Slav Defense,0.0097,5.9948
+Human,Center Game,0.009,5.2346
+Human,Bird Opening,0.0088,1.7288
+Human,Owen Defense,0.0087,2.1609
+Human,Three Knights Opening,0.0081,5.2209
+Human,King's Gambit Accepted,0.008,6.3478
+Human,Hungarian Opening,0.0076,1.5098
+Human,Nimzo-Larsen Attack,0.007,2.6763
+Human,Benoni Defense,0.0066,3.2955
+Human,King's Knight Opening,0.0058,3.6838
+Human,Rapport-Jobava System,0.0058,5.313
+Human,Ponziani Opening,0.0056,5.8482
+Human,Alekhine Defense,0.0051,4.7353
+Human,King's Indian Defense,0.0051,7.7157
+Human,Dutch Defense,0.0048,3.2737
+Human,King's Gambit Declined,0.0046,4.3043
+Human,Elephant Gambit,0.004,4.5926
+Human,Rat Defense,0.0038,3.7662
+Human,Englund Gambit Declined,0.0038,3.1039
+Human,Polish Opening,0.0036,2.3611
+Human,English Defense,0.0034,2.1471
+Human,Semi-Slav Defense,0.0031,7.8065
+Human,King's Gambit,0.0028,3.0
+Human,Blackmar-Diemer Gambit,0.0026,5.4717
+Human,Mieses Opening,0.0026,1.2692
+Human,Danish Gambit Accepted,0.0024,6.9167
+Human,King's Indian Attack,0.0024,4.234
+Human,Van Geet Opening,0.0023,2.8913
+Human,Old Indian Defense,0.0022,4.0698
+Human,Nimzo-Indian Defense,0.0022,7.186
+Human,London System,0.0021,6.5238
+Human,Saragossa Opening,0.0018,1.0
+Human,Grob Opening,0.0018,1.7714
+Human,Mikenas Defense,0.0016,2.3636
+Human,"Rapport-Jobava System, with e6",0.0016,5.0
+Human,Borg Defense,0.0015,2.0667
+Human,Blackmar-Diemer Gambit Accepted,0.0014,9.6552
+Human,St. George Defense,0.0014,2.2069
+Human,Trompowsky Attack,0.0012,3.48
+Human,Czech Defense,0.0012,6.0
+Human,Réti Opening,0.0011,4.6364
+Human,Catalan Opening,0.001,8.05
+Human,Kádas Opening,0.0009,1.0
+Human,Duras Gambit,0.0008,2.0
+Human,Grünfeld Defense,0.0008,8.3333
+Human,Ware Defense,0.0008,2.2667
+Human,East Indian Defense,0.0008,4.0
+Human,"Vienna Gambit, with Max Lange Defense",0.0007,6.3571
+Human,Ware Opening,0.0006,1.1538
+Human,Queen's Indian Defense,0.0006,8.1818
+Human,Anderssen's Opening,0.0006,1.0
+Human,Queen's Gambit,0.0006,3.0
+Human,Latvian Gambit,0.0005,4.5
+Human,Tarrasch Defense,0.0005,8.5
+Human,Richter-Veresov Attack,0.0005,5.4
+Human,Goldsmith Defense,0.0005,2.0
+Human,Clemenz Opening,0.0005,1.0
+Human,Slav Indian,0.0004,4.0
+Human,Carr Defense,0.0004,2.2222
+Human,Portuguese Opening,0.0004,3.0
+Human,Latvian Gambit Accepted,0.0004,5.2222
+Human,"London System, with Bd3",0.0004,9.0
+Human,Barnes Opening,0.0004,1.75
+Human,Amazon Attack,0.0004,3.25
+Human,Danish Gambit,0.0004,5.0
+Human,Lion Defense,0.0004,5.75
+Human,King's Pawn Opening,0.0004,3.0
+Human,Torre Attack,0.0004,5.0
+Human,Polish Defense,0.0004,2.0
+Human,Canard Opening,0.0003,3.0
+Human,Blackmar-Diemer Gambit Declined,0.0003,8.1667
+Human,Gunderam Defense,0.0003,4.0
+Human,"King's Indian Attack, with e6",0.0003,6.3333
+Human,Paleface Attack,0.0003,3.0
+Human,Mexican Defense,0.0003,4.5
+Human,Danish Gambit Declined,0.0002,6.0
+Human,Yusupov-Rubinstein System,0.0002,5.0
+Human,Benko Gambit,0.0002,6.75
+Human,Neo-Grünfeld Defense,0.0002,8.25
+Human,Robatsch Defense,0.0002,8.0
+Human,"Polish Opening, with d5",0.0002,2.75
+Human,Barnes Defense,0.0002,2.0
+Human,Kangaroo Defense,0.0002,4.0
+Human,Amar Opening,0.0001,1.0
+Human,Bogo-Indian Defense,0.0001,8.0
+Human,"King's Indian Attack, with Bf5",0.0001,8.6667
+Human,Benko Gambit Accepted,0.0001,9.0
+Human,Creepy Crawly Formation,0.0001,4.0
+Human,Pterodactyl Defense,0.0001,8.3333
+Human,Wade Defense,0.0001,4.0
+Human,Rubinstein Opening,0.0001,9.0
+Human,Pseudo Queen's Indian Defense,0.0001,4.0
+Human,Valencia Opening,0.0001,3.0
+Human,Global Opening,0.0001,3.0
+Human,Fried Fox Defense,0.0001,4.0
+Human,Benko Gambit Declined,0.0,7.0
+Human,Basque Opening,0.0,3.0
+Human,Lasker Simul Special,0.0,2.0
+Human,Hippopotamus Defense,0.0,2.0
+Human,Australian Defense,0.0,2.0
+Human,Center Game Accepted,0.0,4.0
+Human,Queen's Indian Accelerated,0.0,4.0
+Human,Lemming Defense,0.0,2.0
+Human,Semi-Slav Defense Accepted,0.0,10.0
+Human,Sodium Attack,0.0,1.0
+ours-0,Mieses Opening,0.091,1.0495
+ours-0,Polish Opening,0.0745,1.3154
+ours-0,Saragossa Opening,0.0625,1.0
+ours-0,English Opening,0.0615,1.6992
+ours-0,Kádas Opening,0.059,1.161
+ours-0,Queen's Pawn Game,0.056,1.3304
+ours-0,Nimzo-Larsen Attack,0.053,1.2925
+ours-0,Clemenz Opening,0.0495,1.0202
+ours-0,Bird Opening,0.046,1.2391
+ours-0,Van't Kruijs Opening,0.0445,1.0
+ours-0,Ware Opening,0.0425,1.0706
+ours-0,Zukertort Opening,0.0415,1.9277
+ours-0,Van Geet Opening,0.037,1.1622
+ours-0,Hungarian Opening,0.0355,1.2817
+ours-0,Sodium Attack,0.035,1.0286
+ours-0,Amar Opening,0.029,1.0
+ours-0,Anderssen's Opening,0.0255,1.0
+ours-0,Barnes Opening,0.0245,1.0
+ours-0,Grob Opening,0.0205,1.0976
+ours-0,Indian Defense,0.008,2.25
+ours-0,King's Pawn Game,0.0075,2.3333
+ours-0,Borg Defense,0.007,2.0
+ours-0,Benoni Defense,0.0065,2.3846
+ours-0,Caro-Kann Defense,0.0055,2.7273
+ours-0,Polish Defense,0.0055,2.0
+ours-0,"Polish Opening, with d5",0.0055,2.0
+ours-0,English Defense,0.005,2.0
+ours-0,Australian Defense,0.0045,2.0
+ours-0,Ware Defense,0.004,2.0
+ours-0,Modern Defense,0.004,2.25
+ours-0,Dutch Defense,0.004,2.75
+ours-0,Horwitz Defense,0.0035,2.0
+ours-0,Alekhine Defense,0.0035,2.1429
+ours-0,Goldsmith Defense,0.0035,2.0
+ours-0,Sicilian Defense,0.0035,2.8571
+ours-0,Canard Opening,0.0025,3.0
+ours-0,Lemming Defense,0.0025,2.0
+ours-0,Pirc Defense,0.0025,2.0
+ours-0,Mikenas Defense,0.0025,2.0
+ours-0,Carr Defense,0.0025,2.0
+ours-0,Nimzowitsch Defense,0.002,2.0
+ours-0,St. George Defense,0.0015,2.0
+ours-0,Englund Gambit Declined,0.0015,3.0
+ours-0,Owen Defense,0.0015,2.0
+ours-0,Englund Gambit,0.0015,2.0
+ours-0,Duras Gambit,0.0015,2.0
+ours-0,French Defense,0.0015,3.0
+ours-0,Hippopotamus Defense,0.0015,2.0
+ours-0,Lasker Simul Special,0.001,2.0
+ours-0,Barnes Defense,0.001,2.0
+ours-0,Trompowsky Attack,0.001,3.0
+ours-0,English Orangutan,0.0005,3.0
+ours-0,Paleface Attack,0.0005,3.0
+ours-0,Old Indian Defense,0.0005,3.0
+ours-0,Queen's Gambit Declined,0.0005,4.0
+ours-0,Zukertort Defense,0.0005,4.0
+ours-25,French Defense,0.088,3.2557
+ours-25,Modern Defense,0.0645,2.3411
+ours-25,Sicilian Defense,0.0635,4.1969
+ours-25,English Opening,0.061,2.5738
+ours-25,Philidor Defense,0.059,5.9153
+ours-25,King's Pawn Game,0.0355,2.6197
+ours-25,Caro-Kann Defense,0.034,3.6029
+ours-25,Hungarian Opening,0.033,1.2273
+ours-25,Van't Kruijs Opening,0.0325,1.0
+ours-25,Saragossa Opening,0.032,1.0
+ours-25,Zukertort Opening,0.031,2.1774
+ours-25,Nimzo-Larsen Attack,0.0285,1.8596
+ours-25,Clemenz Opening,0.025,1.0
+ours-25,Amar Opening,0.022,1.0
+ours-25,Ware Opening,0.0215,1.0698
+ours-25,Scandinavian Defense,0.02,3.675
+ours-25,Sodium Attack,0.0195,1.0
+ours-25,Bird Opening,0.019,1.1579
+ours-25,Anderssen's Opening,0.019,1.0
+ours-25,Grob Opening,0.0185,1.1081
+ours-25,Kádas Opening,0.0175,1.0286
+ours-25,Queen's Pawn Game,0.0165,3.2424
+ours-25,Benoni Defense,0.016,2.375
+ours-25,Polish Opening,0.015,1.5667
+ours-25,King's Knight Opening,0.012,3.125
+ours-25,Van Geet Opening,0.012,1.3333
+ours-25,Indian Defense,0.0115,2.6087
+ours-25,Pirc Defense,0.011,5.3636
+ours-25,Mieses Opening,0.0105,1.0952
+ours-25,Owen Defense,0.0105,2.0
+ours-25,Carr Defense,0.01,2.0
+ours-25,Nimzowitsch Defense,0.01,3.25
+ours-25,Ware Defense,0.0095,2.0
+ours-25,Barnes Opening,0.0095,1.1053
+ours-25,Alekhine Defense,0.009,3.9444
+ours-25,Barnes Defense,0.009,2.0
+ours-25,St. George Defense,0.008,2.0
+ours-25,Goldsmith Defense,0.007,2.0
+ours-25,Duras Gambit,0.006,2.0
+ours-25,Lemming Defense,0.0055,2.0
+ours-25,Borg Defense,0.005,2.4
+ours-25,Englund Gambit Declined,0.0045,3.0
+ours-25,Petrov's Defense,0.004,5.375
+ours-25,Rat Defense,0.004,5.0
+ours-25,Vienna Game,0.0035,3.7143
+ours-25,Hippopotamus Defense,0.0035,2.5714
+ours-25,"Polish Opening, with d5",0.003,2.5
+ours-25,King's Indian Defense,0.0025,7.2
+ours-25,English Defense,0.002,2.0
+ours-25,Dutch Defense,0.002,2.75
+ours-25,Center Game,0.0015,5.6667
+ours-25,Old Indian Defense,0.0015,4.6667
+ours-25,Scotch Game,0.0015,7.0
+ours-25,Bongcloud Attack,0.001,3.0
+ours-25,Bishop's Opening,0.001,4.0
+ours-25,Trompowsky Attack,0.001,3.0
+ours-25,Gunderam Defense,0.001,4.0
+ours-25,Horwitz Defense,0.001,2.0
+ours-25,Creepy Crawly Formation,0.001,4.0
+ours-25,King's Pawn Opening,0.001,3.0
+ours-25,Zukertort Defense,0.001,4.0
+ours-25,Portuguese Opening,0.001,3.0
+ours-25,Latvian Gambit,0.001,4.0
+ours-25,Queen's Gambit Declined,0.001,7.0
+ours-25,Center Game Accepted,0.0005,4.0
+ours-25,King's Gambit,0.0005,3.0
+ours-25,Lion Defense,0.0005,6.0
+ours-25,English Orangutan,0.0005,3.0
+ours-25,East Indian Defense,0.0005,4.0
+ours-25,Czech Defense,0.0005,6.0
+ours-25,Englund Gambit,0.0005,6.0
+ours-25,Lasker Simul Special,0.0005,2.0
+ours-25,Réti Opening,0.0005,7.0
+ours-25,Ponziani Opening,0.0005,8.0
+ours-25,Queen's Indian Accelerated,0.0005,4.0
+ours-25,Polish Defense,0.0005,2.0
+ours-25,"Queen's Indian Defense, with e3",0.0005,10.0
+ours-25,Slav Defense,0.0005,7.0
+ours-25,Yusupov-Rubinstein System,0.0005,5.0
+ours-50,French Defense,0.3595,3.6996
+ours-50,Sicilian Defense,0.0565,3.646
+ours-50,English Opening,0.0535,2.243
+ours-50,Zukertort Opening,0.0305,2.3115
+ours-50,Hungarian Opening,0.028,1.2321
+ours-50,Modern Defense,0.027,3.1852
+ours-50,Caro-Kann Defense,0.0255,3.5098
+ours-50,Van't Kruijs Opening,0.024,1.0
+ours-50,Saragossa Opening,0.0215,1.0
+ours-50,Clemenz Opening,0.02,1.0
+ours-50,Anderssen's Opening,0.019,1.0
+ours-50,Mieses Opening,0.016,1.0312
+ours-50,Amar Opening,0.016,1.0
+ours-50,St. George Defense,0.0155,2.1935
+ours-50,Polish Opening,0.0155,1.3548
+ours-50,Queen's Pawn Game,0.015,2.4333
+ours-50,Nimzo-Larsen Attack,0.0145,2.1034
+ours-50,Ware Opening,0.0135,1.0741
+ours-50,Benoni Defense,0.012,3.7083
+ours-50,Bird Opening,0.011,1.3182
+ours-50,Nimzowitsch Defense,0.011,3.3182
+ours-50,King's Indian Attack,0.0105,3.7619
+ours-50,Van Geet Opening,0.01,1.6
+ours-50,Scandinavian Defense,0.01,3.95
+ours-50,Alekhine Defense,0.0095,5.1053
+ours-50,Sodium Attack,0.0095,1.0
+ours-50,King's Pawn Game,0.0095,2.2105
+ours-50,Three Knights Opening,0.0095,5.9474
+ours-50,Ware Defense,0.009,2.0
+ours-50,Kádas Opening,0.009,1.0
+ours-50,Carr Defense,0.009,2.0
+ours-50,Grob Opening,0.0085,1.0
+ours-50,Barnes Opening,0.0075,1.0
+ours-50,Pirc Defense,0.0075,3.7333
+ours-50,Indian Defense,0.007,3.5
+ours-50,Owen Defense,0.007,2.0
+ours-50,Borg Defense,0.006,2.0
+ours-50,Queen's Gambit Declined,0.005,4.3
+ours-50,Four Knights Game,0.005,7.4
+ours-50,Lemming Defense,0.0045,2.0
+ours-50,Rat Defense,0.004,4.0
+ours-50,King's Knight Opening,0.0035,3.7143
+ours-50,"Polish Opening, with d5",0.003,2.0
+ours-50,Goldsmith Defense,0.003,2.0
+ours-50,Duras Gambit,0.003,2.0
+ours-50,Barnes Defense,0.0025,2.0
+ours-50,Hippopotamus Defense,0.002,2.0
+ours-50,English Defense,0.002,3.0
+ours-50,King's Indian Defense,0.0015,7.6667
+ours-50,Vienna Game,0.0015,3.6667
+ours-50,Scotch Game,0.001,6.5
+ours-50,Australian Defense,0.001,2.0
+ours-50,Réti Opening,0.001,5.5
+ours-50,Englund Gambit,0.001,4.0
+ours-50,Canard Opening,0.001,3.0
+ours-50,Lasker Simul Special,0.001,2.0
+ours-50,Mikenas Defense,0.001,2.0
+ours-50,Philidor Defense,0.001,6.0
+ours-50,Basque Opening,0.0005,3.0
+ours-50,Benko Gambit,0.0005,9.0
+ours-50,Horwitz Defense,0.0005,2.0
+ours-50,Catalan Opening,0.0005,7.0
+ours-50,Blackmar-Diemer Gambit Declined,0.0005,8.0
+ours-50,Bishop's Opening,0.0005,3.0
+ours-50,Dutch Defense,0.0005,3.0
+ours-50,King's Pawn Opening,0.0005,3.0
+ours-50,Ponziani Opening,0.0005,9.0
+ours-50,Queen's Gambit Accepted,0.0005,6.0
+ours-50,Polish Defense,0.0005,2.0
+ours-50,Queen's Gambit,0.0005,3.0
+ours-50,Trompowsky Attack,0.0005,3.0
+ours-50,"Vienna Gambit, with Max Lange Defense",0.0005,9.0
+ours-50,Yusupov-Rubinstein System,0.0005,5.0
+ours-75,French Defense,0.249,4.6426
+ours-75,English Opening,0.088,2.7443
+ours-75,Zukertort Opening,0.0665,2.188
+ours-75,Sicilian Defense,0.06,3.6417
+ours-75,Queen's Pawn Game,0.0505,3.5743
+ours-75,Indian Defense,0.0455,3.3736
+ours-75,Anderssen's Opening,0.0295,1.0
+ours-75,Saragossa Opening,0.0285,1.0
+ours-75,Clemenz Opening,0.027,1.0
+ours-75,Van't Kruijs Opening,0.02,1.0
+ours-75,Ware Opening,0.0195,1.2308
+ours-75,Caro-Kann Defense,0.018,4.1667
+ours-75,Nimzo-Larsen Attack,0.0175,2.1143
+ours-75,Nimzowitsch Defense,0.017,4.4118
+ours-75,Hungarian Opening,0.0155,1.4194
+ours-75,Polish Opening,0.0155,1.6452
+ours-75,Scandinavian Defense,0.013,4.7692
+ours-75,Carr Defense,0.0115,2.0
+ours-75,Kádas Opening,0.0115,1.0435
+ours-75,Van Geet Opening,0.011,1.4091
+ours-75,Mieses Opening,0.0105,1.0
+ours-75,Alekhine Defense,0.0105,5.7619
+ours-75,Slav Defense,0.01,7.45
+ours-75,Philidor Defense,0.01,5.55
+ours-75,Ware Defense,0.0095,2.0
+ours-75,Queen's Gambit Declined,0.009,6.6667
+ours-75,Modern Defense,0.009,3.5556
+ours-75,Sodium Attack,0.0085,1.0
+ours-75,Amar Opening,0.008,1.0
+ours-75,Pirc Defense,0.0075,3.2
+ours-75,Rat Defense,0.007,3.9286
+ours-75,Grob Opening,0.007,1.5714
+ours-75,Bird Opening,0.0055,1.3636
+ours-75,King's Pawn Game,0.0055,2.1818
+ours-75,St. George Defense,0.005,2.0
+ours-75,Owen Defense,0.0045,2.0
+ours-75,"Polish Opening, with d5",0.004,2.375
+ours-75,Barnes Opening,0.0035,1.0
+ours-75,Borg Defense,0.003,4.0
+ours-75,Queen's Gambit Accepted,0.003,6.6667
+ours-75,Ruy Lopez,0.003,6.5
+ours-75,Lemming Defense,0.0025,2.0
+ours-75,King's Indian Attack,0.0025,4.2
+ours-75,Yusupov-Rubinstein System,0.0025,5.0
+ours-75,Goldsmith Defense,0.0025,2.0
+ours-75,Benoni Defense,0.002,3.5
+ours-75,Englund Gambit Declined,0.002,3.0
+ours-75,Catalan Opening,0.002,8.25
+ours-75,King's Indian Defense,0.0015,5.0
+ours-75,Duras Gambit,0.0015,2.0
+ours-75,Réti Opening,0.0015,5.3333
+ours-75,Australian Defense,0.0015,2.0
+ours-75,Barnes Defense,0.001,2.0
+ours-75,Canard Opening,0.001,3.0
+ours-75,Basque Opening,0.001,3.0
+ours-75,Semi-Slav Defense,0.001,8.0
+ours-75,Richter-Veresov Attack,0.001,5.0
+ours-75,Hippopotamus Defense,0.001,2.0
+ours-75,King's Knight Opening,0.001,3.0
+ours-75,Horwitz Defense,0.001,2.0
+ours-75,Four Knights Game,0.001,7.5
+ours-75,Creepy Crawly Formation,0.001,4.0
+ours-75,Old Indian Defense,0.001,3.5
+ours-75,Mikenas Defense,0.001,4.0
+ours-75,Polish Defense,0.001,2.0
+ours-75,Benko Gambit,0.0005,9.0
+ours-75,Bogo-Indian Defense,0.0005,8.0
+ours-75,English Orangutan,0.0005,3.0
+ours-75,Global Opening,0.0005,3.0
+ours-75,Englund Gambit,0.0005,2.0
+ours-75,Dutch Defense,0.0005,4.0
+ours-75,Nimzo-Indian Defense,0.0005,7.0
+ours-75,English Defense,0.0005,2.0
+ours-75,Pseudo Queen's Indian Defense,0.0005,4.0
+ours-75,Queen's Gambit,0.0005,3.0
+ours-75,Rapport-Jobava System,0.0005,5.0
+ours-75,Torre Attack,0.0005,5.0
+ours-75,Vienna Game,0.0005,4.0
+ours-75,Trompowsky Attack,0.0005,5.0
+ours-100,Sicilian Defense,0.0885,4.6949
+ours-100,Queen's Pawn Game,0.082,3.4268
+ours-100,Italian Game,0.0735,7.2925
+ours-100,French Defense,0.059,4.8814
+ours-100,Caro-Kann Defense,0.0545,4.6239
+ours-100,Scandinavian Defense,0.051,4.1471
+ours-100,King's Pawn Game,0.038,3.5132
+ours-100,Scotch Game,0.035,7.5857
+ours-100,Philidor Defense,0.0345,5.5942
+ours-100,Ruy Lopez,0.027,7.0926
+ours-100,English Opening,0.027,2.963
+ours-100,Queen's Gambit Declined,0.026,5.5769
+ours-100,Four Knights Game,0.024,7.625
+ours-100,Pirc Defense,0.023,4.2609
+ours-100,Bishop's Opening,0.023,3.6739
+ours-100,Petrov's Defense,0.022,5.5
+ours-100,Indian Defense,0.0205,3.439
+ours-100,Nimzowitsch Defense,0.017,4.2941
+ours-100,Zukertort Opening,0.016,2.3125
+ours-100,Modern Defense,0.0155,4.0645
+ours-100,Vienna Game,0.0145,4.8621
+ours-100,Englund Gambit,0.0115,3.8261
+ours-100,Van't Kruijs Opening,0.0105,1.0
+ours-100,King's Gambit Accepted,0.0095,6.2105
+ours-100,Horwitz Defense,0.0095,2.0
+ours-100,King's Indian Defense,0.0095,8.0
+ours-100,Slav Defense,0.0095,5.7368
+ours-100,Center Game,0.009,5.8333
+ours-100,Queen's Gambit Accepted,0.0085,5.2353
+ours-100,Hungarian Opening,0.008,1.6875
+ours-100,Ponziani Opening,0.008,6.0625
+ours-100,King's Knight Opening,0.0075,3.6667
+ours-100,Bird Opening,0.0075,2.3333
+ours-100,Dutch Defense,0.006,2.6667
+ours-100,Rapport-Jobava System,0.006,5.3333
+ours-100,Elephant Gambit,0.0055,4.1818
+ours-100,Benoni Defense,0.005,3.8
+ours-100,Owen Defense,0.005,2.0
+ours-100,Semi-Slav Defense,0.0045,8.1111
+ours-100,Rat Defense,0.0045,4.0
+ours-100,Nimzo-Larsen Attack,0.0045,2.7778
+ours-100,Alekhine Defense,0.004,5.5
+ours-100,Englund Gambit Declined,0.004,3.25
+ours-100,Three Knights Opening,0.004,5.375
+ours-100,Blackmar-Diemer Gambit,0.004,5.875
+ours-100,King's Gambit Declined,0.0035,4.0
+ours-100,English Defense,0.0035,2.2857
+ours-100,Danish Gambit Accepted,0.0035,7.1429
+ours-100,Polish Opening,0.0035,2.2857
+ours-100,Nimzo-Indian Defense,0.003,8.1667
+ours-100,Mieses Opening,0.0025,1.2
+ours-100,Van Geet Opening,0.0025,1.8
+ours-100,Grob Opening,0.0025,1.4
+ours-100,Amazon Attack,0.002,3.0
+ours-100,"Rapport-Jobava System, with e6",0.002,5.0
+ours-100,Mikenas Defense,0.002,2.0
+ours-100,Blackmar-Diemer Gambit Accepted,0.0015,9.6667
+ours-100,King's Gambit,0.0015,3.0
+ours-100,Réti Opening,0.0015,4.0
+ours-100,Saragossa Opening,0.0015,1.0
+ours-100,Gunderam Defense,0.0015,4.0
+ours-100,Ware Defense,0.0015,2.0
+ours-100,St. George Defense,0.0015,2.0
+ours-100,King's Indian Attack,0.0015,3.3333
+ours-100,King's Pawn Opening,0.0015,3.0
+ours-100,Old Indian Defense,0.0015,4.3333
+ours-100,Wade Defense,0.001,4.0
+ours-100,Anderssen's Opening,0.001,1.0
+ours-100,Trompowsky Attack,0.001,4.0
+ours-100,Tarrasch Defense,0.001,8.0
+ours-100,Richter-Veresov Attack,0.001,5.0
+ours-100,"Polish Opening, with d5",0.001,2.0
+ours-100,"Vienna Gambit, with Max Lange Defense",0.001,8.0
+ours-100,Clemenz Opening,0.001,1.0
+ours-100,Catalan Opening,0.001,10.0
+ours-100,Pterodactyl Defense,0.001,7.0
+ours-100,Duras Gambit,0.0005,2.0
+ours-100,East Indian Defense,0.0005,4.0
+ours-100,Borg Defense,0.0005,2.0
+ours-100,Bogo-Indian Defense,0.0005,8.0
+ours-100,Blackmar-Diemer Gambit Declined,0.0005,8.0
+ours-100,Czech Defense,0.0005,6.0
+ours-100,Latvian Gambit,0.0005,4.0
+ours-100,Lion Defense,0.0005,5.0
+ours-100,"London System, with Bd3",0.0005,9.0
+ours-100,Kádas Opening,0.0005,1.0
+ours-100,Queen's Gambit,0.0005,3.0
+ours-100,Semi-Slav Defense Accepted,0.0005,10.0
+ours-100,Slav Indian,0.0005,4.0
+ours-100,Torre Attack,0.0005,6.0
+ours-100,Ware Opening,0.0005,1.0
+Maia2-1500,Zukertort Opening,0.2365,4.9535
+Maia2-1500,Van Geet Opening,0.177,4.4605
+Maia2-1500,Van't Kruijs Opening,0.0565,3.4071
+Maia2-1500,Sodium Attack,0.0545,3.6055
+Maia2-1500,Amar Opening,0.0495,3.1818
+Maia2-1500,Indian Defense,0.041,4.5122
+Maia2-1500,Mieses Opening,0.039,3.4744
+Maia2-1500,Nimzo-Larsen Attack,0.029,3.0
+Maia2-1500,Queen's Pawn Game,0.0285,4.8246
+Maia2-1500,Anderssen's Opening,0.0255,3.3529
+Maia2-1500,English Opening,0.025,4.16
+Maia2-1500,Hungarian Opening,0.0245,3.898
+Maia2-1500,Mikenas Defense,0.021,4.7619
+Maia2-1500,Nimzowitsch Defense,0.021,4.4762
+Maia2-1500,Kádas Opening,0.018,3.25
+Maia2-1500,Alekhine Defense,0.0175,4.4857
+Maia2-1500,Grob Opening,0.0145,2.2069
+Maia2-1500,Saragossa Opening,0.0135,2.9259
+Maia2-1500,Ware Opening,0.0105,2.381
+Maia2-1500,Bird Opening,0.01,4.7
+Maia2-1500,Polish Opening,0.0095,3.6316
+Maia2-1500,French Defense,0.0075,5.8667
+Maia2-1500,Australian Defense,0.0075,2.8
+Maia2-1500,Trompowsky Attack,0.0065,3.6923
+Maia2-1500,Clemenz Opening,0.0065,3.1538
+Maia2-1500,Hippopotamus Defense,0.0055,4.5455
+Maia2-1500,Barnes Opening,0.005,1.8
+Maia2-1500,Horwitz Defense,0.003,6.0
+Maia2-1500,Scandinavian Defense,0.0025,4.4
+Maia2-1500,Pirc Defense,0.0025,6.4
+Maia2-1500,Borg Defense,0.0025,2.8
+Maia2-1500,Goldsmith Defense,0.002,3.5
+Maia2-1500,King's Pawn Game,0.002,4.5
+Maia2-1500,Sicilian Defense,0.002,6.75
+Maia2-1500,Modern Defense,0.002,5.25
+Maia2-1500,Owen Defense,0.0015,3.3333
+Maia2-1500,Lemming Defense,0.0015,4.6667
+Maia2-1500,Montevideo Defense,0.0015,5.3333
+Maia2-1500,Ware Defense,0.001,4.0
+Maia2-1500,Döry Defense,0.001,4.0
+Maia2-1500,Barnes Defense,0.001,2.0
+Maia2-1500,Canard Opening,0.001,3.0
+Maia2-1500,Benoni Defense,0.001,4.5
+Maia2-1500,Blackmar-Diemer Gambit,0.001,5.0
+Maia2-1500,Amazon Attack,0.0005,7.0
+Maia2-1500,Bishop's Opening,0.0005,4.0
+Maia2-1500,Caro-Kann Defense,0.0005,3.0
+Maia2-1500,Center Game,0.0005,5.0
+Maia2-1500,Dutch Defense,0.0005,2.0
+Maia2-1500,King's Indian Attack,0.0005,7.0
+Maia2-1500,Kangaroo Defense,0.0005,4.0
+Maia2-1500,Italian Game,0.0005,9.0
+Maia2-1500,Englund Gambit Declined,0.0005,7.0
+Maia2-1500,Englund Gambit,0.0005,2.0
+Maia2-1500,English Defense,0.0005,6.0
+Maia2-1500,Queen's Gambit Accepted,0.0005,6.0
+Maia2-1500,King's Pawn Opening,0.0005,3.0
+Maia2-1500,Richter-Veresov Attack,0.0005,10.0
+Maia2-1500,Rat Defense,0.0005,4.0
+Maia2-1500,Slav Defense,0.0005,5.0
+Maia2-1500,Slav Indian,0.0005,4.0
+Maia2-1500,Torre Attack,0.0005,5.0
+Maia2-1500,Vienna Game,0.0005,8.0
+Maia2-1500,Yusupov-Rubinstein System,0.0005,5.0
+Maia2-1500,Zukertort Defense,0.0005,8.0

@@ -110,6 +110,9 @@ Add new sources here rather than in `decisions.md`, and point to them from decis
 **[Lichess]** Lichess open database. https://database.lichess.org/ (proposal [2])
 - Our human games (standard rated games, October 2026), plus puzzles and Stockfish evaluations.
 
+**[LichessOpenings]** Lichess opening names (lichess-org/chess-openings, CC0). https://github.com/lichess-org/chess-openings
+- ECO codes, names and move sequences of about 3,900 named openings, used to name the final models' openings (decision #39). Copy on the shared folder in `data/openings/`, downloaded Dec 3, 2026.
+
 **[Stockfish]** The Stockfish developers. Stockfish 19, released Sep 5, 2026. https://stockfishchess.org/, https://github.com/official-stockfish/Stockfish/releases/tag/sf_19 (proposal [3])
 - Evaluation opponent and move-quality judge (decision #21).
 

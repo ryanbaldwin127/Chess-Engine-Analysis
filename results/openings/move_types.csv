@@ -1,0 +1,625 @@
+player,temperature,ply,type,share
+Human,,0,centre pawn,0.9092863284608771
+Human,,0,flank pawn,0.03569950001592306
+Human,,0,knight,0.02996719849686316
+Human,,0,wing pawn,0.025046973026336742
+Human,,1,centre pawn,0.6951130503768346
+Human,,1,flank pawn,0.18364141213804047
+Human,,1,knight,0.07558905196350654
+Human,,1,wing pawn,0.045656485521618405
+Human,,2,knight,0.4402742005785157
+Human,,2,centre pawn,0.2531521179220985
+Human,,2,other,0.15305305701945557
+Human,,2,flank pawn,0.12213813052264533
+Human,,2,wing pawn,0.031382493957284936
+Human,,3,knight,0.4004880304939315
+Human,,3,centre pawn,0.35878215658442447
+Human,,3,other,0.11839524090524872
+Human,,3,flank pawn,0.06795744884451603
+Human,,3,wing pawn,0.05437712317187924
+Human,,4,centre pawn,0.3145846232001397
+Human,,4,knight,0.3010191932180788
+Human,,4,other,0.25171056182629264
+Human,,4,flank pawn,0.08444857201822482
+Human,,4,wing pawn,0.04823704973726405
+Human,,5,knight,0.26587513022179454
+Human,,5,centre pawn,0.25758865022624794
+Human,,5,other,0.24047492186692326
+Human,,5,flank pawn,0.1295617390474524
+Human,,5,wing pawn,0.10649955863758181
+Human,,6,knight,0.2980128765598919
+Human,,6,other,0.2838566091725618
+Human,,6,centre pawn,0.25170495191161274
+Human,,6,flank pawn,0.09842619823543439
+Human,,6,wing pawn,0.06799936412049916
+Human,,7,other,0.30535648437625257
+Human,,7,knight,0.29346031135266865
+Human,,7,centre pawn,0.21945393038654545
+Human,,7,wing pawn,0.10587113013643724
+Human,,7,flank pawn,0.07585814374809613
+Human,,8,other,0.3503897933374954
+Human,,8,knight,0.2695897164993837
+Human,,8,centre pawn,0.19898669740191136
+Human,,8,flank pawn,0.09186156333541437
+Human,,8,wing pawn,0.0891722294257952
+Human,,9,other,0.3758656384660445
+Human,,9,knight,0.2505958160473122
+Human,,9,centre pawn,0.18619953618629584
+Human,,9,wing pawn,0.11487814859692343
+Human,,9,flank pawn,0.07246086070342404
+ours-0,1.0,0,wing pawn,0.3675
+ours-0,1.0,0,centre pawn,0.2845
+ours-0,1.0,0,flank pawn,0.2025
+ours-0,1.0,0,knight,0.1455
+ours-0,1.0,1,wing pawn,0.408
+ours-0,1.0,1,flank pawn,0.2015
+ours-0,1.0,1,centre pawn,0.197
+ours-0,1.0,1,knight,0.1935
+ours-0,1.0,2,wing pawn,0.444
+ours-0,1.0,2,centre pawn,0.1985
+ours-0,1.0,2,flank pawn,0.138
+ours-0,1.0,2,knight,0.13
+ours-0,1.0,2,other,0.0895
+ours-0,1.0,3,wing pawn,0.422
+ours-0,1.0,3,centre pawn,0.1865
+ours-0,1.0,3,knight,0.174
+ours-0,1.0,3,flank pawn,0.135
+ours-0,1.0,3,other,0.0825
+ours-0,1.0,4,wing pawn,0.36818409204602304
+ours-0,1.0,4,centre pawn,0.26263131565782893
+ours-0,1.0,4,knight,0.13706853426713356
+ours-0,1.0,4,flank pawn,0.11905952976488245
+ours-0,1.0,4,other,0.11305652826413207
+ours-0,1.0,5,wing pawn,0.3600400600901352
+ours-0,1.0,5,centre pawn,0.21732598898347522
+ours-0,1.0,5,knight,0.16124186279419128
+ours-0,1.0,5,flank pawn,0.13920881321982975
+ours-0,1.0,5,other,0.12218327491236855
+ours-0,1.0,6,wing pawn,0.3306613226452906
+ours-0,1.0,6,centre pawn,0.24949899799599198
+ours-0,1.0,6,other,0.16332665330661322
+ours-0,1.0,6,flank pawn,0.13677354709418837
+ours-0,1.0,6,knight,0.11973947895791583
+ours-0,1.0,7,wing pawn,0.36609829488465395
+ours-0,1.0,7,centre pawn,0.2111334002006018
+ours-0,1.0,7,other,0.15897693079237712
+ours-0,1.0,7,knight,0.1399197592778335
+ours-0,1.0,7,flank pawn,0.1238716148445336
+ours-0,1.0,8,wing pawn,0.31275100401606426
+ours-0,1.0,8,centre pawn,0.24046184738955823
+ours-0,1.0,8,other,0.19176706827309237
+ours-0,1.0,8,knight,0.14106425702811246
+ours-0,1.0,8,flank pawn,0.11395582329317269
+ours-0,1.0,9,wing pawn,0.32981927710843373
+ours-0,1.0,9,centre pawn,0.22188755020080322
+ours-0,1.0,9,other,0.18775100401606426
+ours-0,1.0,9,knight,0.1430722891566265
+ours-0,1.0,9,flank pawn,0.11746987951807229
+ours-0,2.0,0,wing pawn,0.3785
+ours-0,2.0,0,centre pawn,0.2405
+ours-0,2.0,0,flank pawn,0.2085
+ours-0,2.0,0,knight,0.1725
+ours-0,2.0,1,wing pawn,0.374
+ours-0,2.0,1,centre pawn,0.2255
+ours-0,2.0,1,knight,0.2025
+ours-0,2.0,1,flank pawn,0.198
+ours-0,2.0,2,wing pawn,0.397
+ours-0,2.0,2,centre pawn,0.18
+ours-0,2.0,2,knight,0.164
+ours-0,2.0,2,flank pawn,0.152
+ours-0,2.0,2,other,0.107
+ours-0,2.0,3,wing pawn,0.393
+ours-0,2.0,3,knight,0.1905
+ours-0,2.0,3,centre pawn,0.1655
+ours-0,2.0,3,flank pawn,0.1435
+ours-0,2.0,3,other,0.1075
+ours-0,2.0,4,wing pawn,0.334
+ours-0,2.0,4,centre pawn,0.2125
+ours-0,2.0,4,other,0.171
+ours-0,2.0,4,knight,0.1545
+ours-0,2.0,4,flank pawn,0.128
+ours-0,2.0,5,wing pawn,0.3353353353353353
+ours-0,2.0,5,centre pawn,0.1931931931931932
+ours-0,2.0,5,knight,0.1841841841841842
+ours-0,2.0,5,other,0.15365365365365366
+ours-0,2.0,5,flank pawn,0.13363363363363365
+ours-0,2.0,6,wing pawn,0.32498748122183274
+ours-0,2.0,6,other,0.21832749123685527
+ours-0,2.0,6,centre pawn,0.1872809213820731
+ours-0,2.0,6,knight,0.16124186279419128
+ours-0,2.0,6,flank pawn,0.10816224336504757
+ours-0,2.0,7,wing pawn,0.30511022044088176
+ours-0,2.0,7,other,0.21392785571142284
+ours-0,2.0,7,centre pawn,0.17835671342685372
+ours-0,2.0,7,knight,0.1658316633266533
+ours-0,2.0,7,flank pawn,0.13677354709418837
+ours-0,2.0,8,other,0.2887218045112782
+ours-0,2.0,8,wing pawn,0.28170426065162907
+ours-0,2.0,8,knight,0.15889724310776943
+ours-0,2.0,8,centre pawn,0.1548872180451128
+ours-0,2.0,8,flank pawn,0.11578947368421053
+ours-0,2.0,9,wing pawn,0.2731829573934837
+ours-0,2.0,9,other,0.26265664160401003
+ours-0,2.0,9,centre pawn,0.18045112781954886
+ours-0,2.0,9,knight,0.1593984962406015
+ours-0,2.0,9,flank pawn,0.12431077694235589
+ours-25,1.0,0,centre pawn,0.5895
+ours-25,1.0,0,wing pawn,0.1895
+ours-25,1.0,0,flank pawn,0.1225
+ours-25,1.0,0,knight,0.0985
+ours-25,1.0,1,centre pawn,0.456
+ours-25,1.0,1,wing pawn,0.223
+ours-25,1.0,1,flank pawn,0.18
+ours-25,1.0,1,knight,0.141
+ours-25,1.0,2,centre pawn,0.3975
+ours-25,1.0,2,knight,0.2045
+ours-25,1.0,2,flank pawn,0.1965
+ours-25,1.0,2,wing pawn,0.119
+ours-25,1.0,2,other,0.0825
+ours-25,1.0,3,centre pawn,0.416
+ours-25,1.0,3,knight,0.187
+ours-25,1.0,3,flank pawn,0.1775
+ours-25,1.0,3,wing pawn,0.153
+ours-25,1.0,3,other,0.0665
+ours-25,1.0,4,centre pawn,0.3065
+ours-25,1.0,4,knight,0.2725
+ours-25,1.0,4,flank pawn,0.153
+ours-25,1.0,4,other,0.146
+ours-25,1.0,4,wing pawn,0.122
+ours-25,1.0,5,centre pawn,0.3435
+ours-25,1.0,5,knight,0.2455
+ours-25,1.0,5,other,0.1575
+ours-25,1.0,5,wing pawn,0.1295
+ours-25,1.0,5,flank pawn,0.124
+ours-25,1.0,6,knight,0.293
+ours-25,1.0,6,centre pawn,0.254
+ours-25,1.0,6,other,0.213
+ours-25,1.0,6,flank pawn,0.121
+ours-25,1.0,6,wing pawn,0.119
+ours-25,1.0,7,knight,0.28306613226452904
+ours-25,1.0,7,centre pawn,0.25801603206412826
+ours-25,1.0,7,other,0.23046092184368738
+ours-25,1.0,7,wing pawn,0.12124248496993988
+ours-25,1.0,7,flank pawn,0.10721442885771543
+ours-25,1.0,8,knight,0.29438314944834504
+ours-25,1.0,8,other,0.28635907723169507
+ours-25,1.0,8,centre pawn,0.2296890672016048
+ours-25,1.0,8,wing pawn,0.09679037111334002
+ours-25,1.0,8,flank pawn,0.09277833500501505
+ours-25,1.0,9,other,0.3119035660472125
+ours-25,1.0,9,knight,0.2501255650426921
+ours-25,1.0,9,centre pawn,0.2154696132596685
+ours-25,1.0,9,wing pawn,0.12004018081366148
+ours-25,1.0,9,flank pawn,0.10246107483676545
+ours-25,2.0,0,centre pawn,0.334
+ours-25,2.0,0,wing pawn,0.32
+ours-25,2.0,0,flank pawn,0.1835
+ours-25,2.0,0,knight,0.1625
+ours-25,2.0,1,centre pawn,0.332
+ours-25,2.0,1,wing pawn,0.2775
+ours-25,2.0,1,flank pawn,0.2075
+ours-25,2.0,1,knight,0.183
+ours-25,2.0,2,centre pawn,0.2955
+ours-25,2.0,2,wing pawn,0.25
+ours-25,2.0,2,flank pawn,0.1735
+ours-25,2.0,2,knight,0.172
+ours-25,2.0,2,other,0.109
+ours-25,2.0,3,centre pawn,0.273
+ours-25,2.0,3,wing pawn,0.266
+ours-25,2.0,3,knight,0.198
+ours-25,2.0,3,flank pawn,0.1525
+ours-25,2.0,3,other,0.1105
+ours-25,2.0,4,centre pawn,0.23561780890445222
+ours-25,2.0,4,wing pawn,0.23561780890445222
+ours-25,2.0,4,knight,0.2031015507753877
+ours-25,2.0,4,other,0.19409704852426213
+ours-25,2.0,4,flank pawn,0.13156578289144572
+ours-25,2.0,5,wing pawn,0.24362181090545273
+ours-25,2.0,5,knight,0.21460730365182593
+ours-25,2.0,5,centre pawn,0.2096048024012006
+ours-25,2.0,5,other,0.19309654827413708
+ours-25,2.0,5,flank pawn,0.13906953476738368
+ours-25,2.0,6,other,0.2709483191169092
+ours-25,2.0,6,wing pawn,0.2212744606121425
+ours-25,2.0,6,knight,0.2007024586051179
+ours-25,2.0,6,centre pawn,0.18866031108881084
+ours-25,2.0,6,flank pawn,0.11841445057701956
+ours-25,2.0,7,other,0.2680722891566265
+ours-25,2.0,7,wing pawn,0.22690763052208834
+ours-25,2.0,7,centre pawn,0.2003012048192771
+ours-25,2.0,7,knight,0.19477911646586346
+ours-25,2.0,7,flank pawn,0.10993975903614457
+ours-25,2.0,8,other,0.34455047714716225
+ours-25,2.0,8,knight,0.197388247112004
+ours-25,2.0,8,wing pawn,0.18483174284279258
+ours-25,2.0,8,centre pawn,0.16976393771973883
+ours-25,2.0,8,flank pawn,0.10346559517830237
+ours-25,2.0,9,other,0.3276295923502768
+ours-25,2.0,9,wing pawn,0.20181177654755914
+ours-25,2.0,9,knight,0.19879214896829392
+ours-25,2.0,9,centre pawn,0.1696024157020634
+ours-25,2.0,9,flank pawn,0.10216406643180674
+ours-50,1.0,0,centre pawn,0.673
+ours-50,1.0,0,wing pawn,0.149
+ours-50,1.0,0,flank pawn,0.102
+ours-50,1.0,0,knight,0.076
+ours-50,1.0,1,centre pawn,0.613
+ours-50,1.0,1,flank pawn,0.1495
+ours-50,1.0,1,wing pawn,0.1405
+ours-50,1.0,1,knight,0.097
+ours-50,1.0,2,centre pawn,0.3355
+ours-50,1.0,2,knight,0.286
+ours-50,1.0,2,flank pawn,0.152
+ours-50,1.0,2,wing pawn,0.144
+ours-50,1.0,2,other,0.0825
+ours-50,1.0,3,centre pawn,0.524
+ours-50,1.0,3,knight,0.15
+ours-50,1.0,3,wing pawn,0.1365
+ours-50,1.0,3,flank pawn,0.114
+ours-50,1.0,3,other,0.0755
+ours-50,1.0,4,centre pawn,0.4
+ours-50,1.0,4,knight,0.247
+ours-50,1.0,4,other,0.1335
+ours-50,1.0,4,flank pawn,0.114
+ours-50,1.0,4,wing pawn,0.1055
+ours-50,1.0,5,centre pawn,0.4355
+ours-50,1.0,5,knight,0.245
+ours-50,1.0,5,other,0.1365
+ours-50,1.0,5,wing pawn,0.1055
+ours-50,1.0,5,flank pawn,0.0775
+ours-50,1.0,6,centre pawn,0.352
+ours-50,1.0,6,knight,0.2535
+ours-50,1.0,6,other,0.1965
+ours-50,1.0,6,flank pawn,0.101
+ours-50,1.0,6,wing pawn,0.097
+ours-50,1.0,7,knight,0.3145
+ours-50,1.0,7,centre pawn,0.263
+ours-50,1.0,7,other,0.2295
+ours-50,1.0,7,flank pawn,0.0975
+ours-50,1.0,7,wing pawn,0.0955
+ours-50,1.0,8,other,0.3085
+ours-50,1.0,8,knight,0.2875
+ours-50,1.0,8,centre pawn,0.2105
+ours-50,1.0,8,flank pawn,0.107
+ours-50,1.0,8,wing pawn,0.0865
+ours-50,1.0,9,other,0.3246623311655828
+ours-50,1.0,9,knight,0.28064032016008006
+ours-50,1.0,9,centre pawn,0.17658829414707353
+ours-50,1.0,9,flank pawn,0.10905452726363181
+ours-50,1.0,9,wing pawn,0.10905452726363181
+ours-50,2.0,0,centre pawn,0.3695
+ours-50,2.0,0,wing pawn,0.2915
+ours-50,2.0,0,flank pawn,0.183
+ours-50,2.0,0,knight,0.156
+ours-50,2.0,1,centre pawn,0.3715
+ours-50,2.0,1,wing pawn,0.279
+ours-50,2.0,1,flank pawn,0.186
+ours-50,2.0,1,knight,0.1635
+ours-50,2.0,2,centre pawn,0.298
+ours-50,2.0,2,wing pawn,0.254
+ours-50,2.0,2,knight,0.1905
+ours-50,2.0,2,flank pawn,0.1395
+ours-50,2.0,2,other,0.118
+ours-50,2.0,3,centre pawn,0.2815
+ours-50,2.0,3,wing pawn,0.258
+ours-50,2.0,3,knight,0.1975
+ours-50,2.0,3,flank pawn,0.141
+ours-50,2.0,3,other,0.122
+ours-50,2.0,4,centre pawn,0.2425
+ours-50,2.0,4,wing pawn,0.229
+ours-50,2.0,4,other,0.2135
+ours-50,2.0,4,knight,0.191
+ours-50,2.0,4,flank pawn,0.124
+ours-50,2.0,5,centre pawn,0.2385
+ours-50,2.0,5,wing pawn,0.227
+ours-50,2.0,5,knight,0.215
+ours-50,2.0,5,other,0.209
+ours-50,2.0,5,flank pawn,0.1105
+ours-50,2.0,6,other,0.2866433216608304
+ours-50,2.0,6,wing pawn,0.21160580290145073
+ours-50,2.0,6,centre pawn,0.2001000500250125
+ours-50,2.0,6,knight,0.19859929964982492
+ours-50,2.0,6,flank pawn,0.10305152576288144
+ours-50,2.0,7,other,0.2661330665332666
+ours-50,2.0,7,wing pawn,0.2336168084042021
+ours-50,2.0,7,knight,0.19459729864932465
+ours-50,2.0,7,centre pawn,0.19309654827413708
+ours-50,2.0,7,flank pawn,0.11255627813906953
+ours-50,2.0,8,other,0.34434434434434436
+ours-50,2.0,8,knight,0.2037037037037037
+ours-50,2.0,8,wing pawn,0.1831831831831832
+ours-50,2.0,8,centre pawn,0.17517517517517517
+ours-50,2.0,8,flank pawn,0.0935935935935936
+ours-50,2.0,9,other,0.3059589384076114
+ours-50,2.0,9,knight,0.214321482223335
+ours-50,2.0,9,wing pawn,0.19979969954932397
+ours-50,2.0,9,centre pawn,0.17876815222834253
+ours-50,2.0,9,flank pawn,0.10115172759138708
+ours-75,1.0,0,centre pawn,0.559
+ours-75,1.0,0,knight,0.1715
+ours-75,1.0,0,wing pawn,0.149
+ours-75,1.0,0,flank pawn,0.1205
+ours-75,1.0,1,centre pawn,0.525
+ours-75,1.0,1,knight,0.2095
+ours-75,1.0,1,wing pawn,0.1435
+ours-75,1.0,1,flank pawn,0.122
+ours-75,1.0,2,centre pawn,0.409
+ours-75,1.0,2,knight,0.2515
+ours-75,1.0,2,flank pawn,0.167
+ours-75,1.0,2,wing pawn,0.111
+ours-75,1.0,2,other,0.0615
+ours-75,1.0,3,centre pawn,0.521
+ours-75,1.0,3,knight,0.187
+ours-75,1.0,3,flank pawn,0.1195
+ours-75,1.0,3,wing pawn,0.11
+ours-75,1.0,3,other,0.0625
+ours-75,1.0,4,centre pawn,0.443
+ours-75,1.0,4,knight,0.219
+ours-75,1.0,4,other,0.1245
+ours-75,1.0,4,flank pawn,0.12
+ours-75,1.0,4,wing pawn,0.0935
+ours-75,1.0,5,centre pawn,0.4655
+ours-75,1.0,5,knight,0.2025
+ours-75,1.0,5,other,0.1265
+ours-75,1.0,5,flank pawn,0.1085
+ours-75,1.0,5,wing pawn,0.097
+ours-75,1.0,6,centre pawn,0.321
+ours-75,1.0,6,knight,0.283
+ours-75,1.0,6,other,0.168
+ours-75,1.0,6,flank pawn,0.137
+ours-75,1.0,6,wing pawn,0.091
+ours-75,1.0,7,knight,0.3085
+ours-75,1.0,7,centre pawn,0.2765
+ours-75,1.0,7,other,0.2225
+ours-75,1.0,7,flank pawn,0.1045
+ours-75,1.0,7,wing pawn,0.088
+ours-75,1.0,8,other,0.34
+ours-75,1.0,8,knight,0.246
+ours-75,1.0,8,centre pawn,0.2025
+ours-75,1.0,8,flank pawn,0.108
+ours-75,1.0,8,wing pawn,0.1035
+ours-75,1.0,9,other,0.368
+ours-75,1.0,9,knight,0.231
+ours-75,1.0,9,centre pawn,0.1965
+ours-75,1.0,9,flank pawn,0.104
+ours-75,1.0,9,wing pawn,0.1005
+ours-75,2.0,0,centre pawn,0.3465
+ours-75,2.0,0,wing pawn,0.279
+ours-75,2.0,0,knight,0.195
+ours-75,2.0,0,flank pawn,0.1795
+ours-75,2.0,1,centre pawn,0.3485
+ours-75,2.0,1,wing pawn,0.278
+ours-75,2.0,1,knight,0.202
+ours-75,2.0,1,flank pawn,0.1715
+ours-75,2.0,2,centre pawn,0.2965
+ours-75,2.0,2,wing pawn,0.234
+ours-75,2.0,2,knight,0.2045
+ours-75,2.0,2,flank pawn,0.159
+ours-75,2.0,2,other,0.106
+ours-75,2.0,3,centre pawn,0.273
+ours-75,2.0,3,wing pawn,0.269
+ours-75,2.0,3,knight,0.1935
+ours-75,2.0,3,flank pawn,0.1355
+ours-75,2.0,3,other,0.129
+ours-75,2.0,4,centre pawn,0.23923923923923923
+ours-75,2.0,4,wing pawn,0.23423423423423423
+ours-75,2.0,4,other,0.2037037037037037
+ours-75,2.0,4,knight,0.1976976976976977
+ours-75,2.0,4,flank pawn,0.12512512512512514
+ours-75,2.0,5,wing pawn,0.25575575575575576
+ours-75,2.0,5,centre pawn,0.2182182182182182
+ours-75,2.0,5,other,0.2047047047047047
+ours-75,2.0,5,knight,0.1996996996996997
+ours-75,2.0,5,flank pawn,0.12162162162162163
+ours-75,2.0,6,other,0.28378378378378377
+ours-75,2.0,6,wing pawn,0.21621621621621623
+ours-75,2.0,6,knight,0.2067067067067067
+ours-75,2.0,6,centre pawn,0.1896896896896897
+ours-75,2.0,6,flank pawn,0.1036036036036036
+ours-75,2.0,7,other,0.2729093640460691
+ours-75,2.0,7,wing pawn,0.22183274912368553
+ours-75,2.0,7,knight,0.2013019529293941
+ours-75,2.0,7,centre pawn,0.19929894842263396
+ours-75,2.0,7,flank pawn,0.10465698547821732
+ours-75,2.0,8,other,0.3311623246492986
+ours-75,2.0,8,knight,0.20641282565130262
+ours-75,2.0,8,wing pawn,0.20641282565130262
+ours-75,2.0,8,centre pawn,0.1653306613226453
+ours-75,2.0,8,flank pawn,0.0906813627254509
+ours-75,2.0,9,other,0.31441486690105475
+ours-75,2.0,9,wing pawn,0.21346057257659468
+ours-75,2.0,9,knight,0.209442491210447
+ours-75,2.0,9,centre pawn,0.155700652938222
+ours-75,2.0,9,flank pawn,0.10698141637368157
+ours-100,1.0,0,centre pawn,0.905
+ours-100,1.0,0,flank pawn,0.037
+ours-100,1.0,0,knight,0.0355
+ours-100,1.0,0,wing pawn,0.0225
+ours-100,1.0,1,centre pawn,0.705
+ours-100,1.0,1,flank pawn,0.172
+ours-100,1.0,1,knight,0.079
+ours-100,1.0,1,wing pawn,0.044
+ours-100,1.0,2,knight,0.4495
+ours-100,1.0,2,centre pawn,0.2655
+ours-100,1.0,2,other,0.1305
+ours-100,1.0,2,flank pawn,0.1195
+ours-100,1.0,2,wing pawn,0.035
+ours-100,1.0,3,knight,0.408
+ours-100,1.0,3,centre pawn,0.359
+ours-100,1.0,3,other,0.1145
+ours-100,1.0,3,flank pawn,0.0695
+ours-100,1.0,3,wing pawn,0.049
+ours-100,1.0,4,centre pawn,0.3025
+ours-100,1.0,4,knight,0.3
+ours-100,1.0,4,other,0.256
+ours-100,1.0,4,flank pawn,0.089
+ours-100,1.0,4,wing pawn,0.0525
+ours-100,1.0,5,knight,0.269
+ours-100,1.0,5,centre pawn,0.244
+ours-100,1.0,5,other,0.244
+ours-100,1.0,5,flank pawn,0.127
+ours-100,1.0,5,wing pawn,0.116
+ours-100,1.0,6,other,0.291
+ours-100,1.0,6,knight,0.281
+ours-100,1.0,6,centre pawn,0.256
+ours-100,1.0,6,flank pawn,0.1045
+ours-100,1.0,6,wing pawn,0.0675
+ours-100,1.0,7,other,0.297
+ours-100,1.0,7,knight,0.289
+ours-100,1.0,7,centre pawn,0.223
+ours-100,1.0,7,wing pawn,0.114
+ours-100,1.0,7,flank pawn,0.077
+ours-100,1.0,8,other,0.35567783891945975
+ours-100,1.0,8,knight,0.2651325662831416
+ours-100,1.0,8,centre pawn,0.2066033016508254
+ours-100,1.0,8,flank pawn,0.08904452226113056
+ours-100,1.0,8,wing pawn,0.08354177088544272
+ours-100,1.0,9,other,0.3740610916374562
+ours-100,1.0,9,knight,0.25087631447170755
+ours-100,1.0,9,centre pawn,0.18377566349524285
+ours-100,1.0,9,wing pawn,0.11917876815222835
+ours-100,1.0,9,flank pawn,0.07210816224336505
+ours-100,2.0,0,centre pawn,0.605
+ours-100,2.0,0,wing pawn,0.165
+ours-100,2.0,0,flank pawn,0.127
+ours-100,2.0,0,knight,0.103
+ours-100,2.0,1,centre pawn,0.464
+ours-100,2.0,1,flank pawn,0.2185
+ours-100,2.0,1,wing pawn,0.1795
+ours-100,2.0,1,knight,0.138
+ours-100,2.0,2,centre pawn,0.2755
+ours-100,2.0,2,knight,0.2235
+ours-100,2.0,2,other,0.1765
+ours-100,2.0,2,wing pawn,0.166
+ours-100,2.0,2,flank pawn,0.1585
+ours-100,2.0,3,centre pawn,0.316
+ours-100,2.0,3,knight,0.221
+ours-100,2.0,3,wing pawn,0.2005
+ours-100,2.0,3,other,0.148
+ours-100,2.0,3,flank pawn,0.1145
+ours-100,2.0,4,centre pawn,0.2415
+ours-100,2.0,4,knight,0.227
+ours-100,2.0,4,other,0.221
+ours-100,2.0,4,wing pawn,0.203
+ours-100,2.0,4,flank pawn,0.1075
+ours-100,2.0,5,knight,0.226
+ours-100,2.0,5,centre pawn,0.2255
+ours-100,2.0,5,other,0.225
+ours-100,2.0,5,wing pawn,0.199
+ours-100,2.0,5,flank pawn,0.1245
+ours-100,2.0,6,other,0.2972972972972973
+ours-100,2.0,6,knight,0.2132132132132132
+ours-100,2.0,6,centre pawn,0.1971971971971972
+ours-100,2.0,6,wing pawn,0.18618618618618618
+ours-100,2.0,6,flank pawn,0.1061061061061061
+ours-100,2.0,7,other,0.2720440881763527
+ours-100,2.0,7,knight,0.22044088176352705
+ours-100,2.0,7,wing pawn,0.2059118236472946
+ours-100,2.0,7,centre pawn,0.20140280561122245
+ours-100,2.0,7,flank pawn,0.10020040080160321
+ours-100,2.0,8,other,0.34385964912280703
+ours-100,2.0,8,knight,0.22055137844611528
+ours-100,2.0,8,wing pawn,0.18045112781954886
+ours-100,2.0,8,centre pawn,0.16641604010025063
+ours-100,2.0,8,flank pawn,0.0887218045112782
+ours-100,2.0,9,other,0.33517310587054694
+ours-100,2.0,9,knight,0.20923231309583543
+ours-100,2.0,9,wing pawn,0.18665328650275967
+ours-100,2.0,9,centre pawn,0.16658304064224785
+ours-100,2.0,9,flank pawn,0.10235825388861014
+Maia2-1500,1.0,0,knight,0.7
+Maia2-1500,1.0,0,centre pawn,0.1755
+Maia2-1500,1.0,0,wing pawn,0.088
+Maia2-1500,1.0,0,flank pawn,0.0365
+Maia2-1500,1.0,1,knight,0.699
+Maia2-1500,1.0,1,centre pawn,0.1565
+Maia2-1500,1.0,1,wing pawn,0.0985
+Maia2-1500,1.0,1,flank pawn,0.046
+Maia2-1500,1.0,2,knight,0.7295
+Maia2-1500,1.0,2,other,0.139
+Maia2-1500,1.0,2,centre pawn,0.076
+Maia2-1500,1.0,2,wing pawn,0.0375
+Maia2-1500,1.0,2,flank pawn,0.018
+Maia2-1500,1.0,3,knight,0.703
+Maia2-1500,1.0,3,other,0.1505
+Maia2-1500,1.0,3,centre pawn,0.071
+Maia2-1500,1.0,3,wing pawn,0.054
+Maia2-1500,1.0,3,flank pawn,0.0215
+Maia2-1500,1.0,4,knight,0.5285
+Maia2-1500,1.0,4,centre pawn,0.1965
+Maia2-1500,1.0,4,other,0.1275
+Maia2-1500,1.0,4,wing pawn,0.0955
+Maia2-1500,1.0,4,flank pawn,0.052
+Maia2-1500,1.0,5,knight,0.527
+Maia2-1500,1.0,5,centre pawn,0.1985
+Maia2-1500,1.0,5,other,0.122
+Maia2-1500,1.0,5,wing pawn,0.1065
+Maia2-1500,1.0,5,flank pawn,0.046
+Maia2-1500,1.0,6,knight,0.535
+Maia2-1500,1.0,6,other,0.2015
+Maia2-1500,1.0,6,centre pawn,0.1365
+Maia2-1500,1.0,6,wing pawn,0.082
+Maia2-1500,1.0,6,flank pawn,0.045
+Maia2-1500,1.0,7,knight,0.5005
+Maia2-1500,1.0,7,other,0.2315
+Maia2-1500,1.0,7,centre pawn,0.1455
+Maia2-1500,1.0,7,wing pawn,0.0765
+Maia2-1500,1.0,7,flank pawn,0.046
+Maia2-1500,1.0,8,knight,0.4186279419128693
+Maia2-1500,1.0,8,other,0.214321482223335
+Maia2-1500,1.0,8,centre pawn,0.19328993490235352
+Maia2-1500,1.0,8,wing pawn,0.1156735102653981
+Maia2-1500,1.0,8,flank pawn,0.05808713069604406
+Maia2-1500,1.0,9,knight,0.3879699248120301
+Maia2-1500,1.0,9,other,0.22205513784461153
+Maia2-1500,1.0,9,centre pawn,0.19849624060150375
+Maia2-1500,1.0,9,wing pawn,0.12631578947368421
+Maia2-1500,1.0,9,flank pawn,0.06516290726817042
+Maia2-1500,2.0,0,knight,0.448
+Maia2-1500,2.0,0,centre pawn,0.2455
+Maia2-1500,2.0,0,wing pawn,0.2135
+Maia2-1500,2.0,0,flank pawn,0.093
+Maia2-1500,2.0,1,knight,0.43
+Maia2-1500,2.0,1,wing pawn,0.2395
+Maia2-1500,2.0,1,centre pawn,0.2295
+Maia2-1500,2.0,1,flank pawn,0.101
+Maia2-1500,2.0,2,knight,0.4005
+Maia2-1500,2.0,2,other,0.192
+Maia2-1500,2.0,2,wing pawn,0.173
+Maia2-1500,2.0,2,centre pawn,0.1565
+Maia2-1500,2.0,2,flank pawn,0.078
+Maia2-1500,2.0,3,knight,0.3845
+Maia2-1500,2.0,3,wing pawn,0.192
+Maia2-1500,2.0,3,other,0.187
+Maia2-1500,2.0,3,centre pawn,0.1545
+Maia2-1500,2.0,3,flank pawn,0.082
+Maia2-1500,2.0,4,knight,0.297
+Maia2-1500,2.0,4,wing pawn,0.23
+Maia2-1500,2.0,4,other,0.1935
+Maia2-1500,2.0,4,centre pawn,0.185
+Maia2-1500,2.0,4,flank pawn,0.0945
+Maia2-1500,2.0,5,knight,0.2911455727863932
+Maia2-1500,2.0,5,wing pawn,0.2161080540270135
+Maia2-1500,2.0,5,centre pawn,0.19159579789894948
+Maia2-1500,2.0,5,other,0.18859429714857429
+Maia2-1500,2.0,5,flank pawn,0.11255627813906953
+Maia2-1500,2.0,6,knight,0.2576288144072036
+Maia2-1500,2.0,6,other,0.2541270635317659
+Maia2-1500,2.0,6,wing pawn,0.2051025512756378
+Maia2-1500,2.0,6,centre pawn,0.18659329664832416
+Maia2-1500,2.0,6,flank pawn,0.09654827413706854
+Maia2-1500,2.0,7,other,0.2538808212318478
+Maia2-1500,2.0,7,knight,0.2528793189784677
+Maia2-1500,2.0,7,wing pawn,0.21532298447671508
+Maia2-1500,2.0,7,centre pawn,0.18227341011517276
+Maia2-1500,2.0,7,flank pawn,0.09564346519779669
+Maia2-1500,2.0,8,other,0.29172932330827067
+Maia2-1500,2.0,8,knight,0.23558897243107768
+Maia2-1500,2.0,8,wing pawn,0.20551378446115287
+Maia2-1500,2.0,8,centre pawn,0.16892230576441103
+Maia2-1500,2.0,8,flank pawn,0.09824561403508772
+Maia2-1500,2.0,9,other,0.2824887104867035
+Maia2-1500,2.0,9,knight,0.23181133968891118
+Maia2-1500,2.0,9,wing pawn,0.20772704465629704
+Maia2-1500,2.0,9,centre pawn,0.17059708981435023
+Maia2-1500,2.0,9,flank pawn,0.10737581535373808
