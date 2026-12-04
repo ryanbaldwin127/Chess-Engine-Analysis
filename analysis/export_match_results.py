@@ -28,7 +28,7 @@ from chesszero.config import load_config
 
 SETS = {"round robin": ["final"], "Maia-2": ["maia2"],
         "Stockfish ladder": [f"ladder/g{i}" for i in range(6)], "deep search": ["deep"], "1 s per move": ["timed"],
-        "fill-in": ["fill", "fill_maia"]}
+        "fill-in": ["fill", "fill_maia"], "no search": ["nosearch"]}
 SCORE = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}
 
 
