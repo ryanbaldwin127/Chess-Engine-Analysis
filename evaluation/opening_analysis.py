@@ -23,7 +23,8 @@ show what a model plays on its own. This script measures it three ways:
         [--temperatures 1 2] [--samples 2000] [--plies 10] [--device cuda]
 
 Writes results/openings/first_moves.csv (player, move, probability), move_types.csv (player, temperature,
-ply, type, share), lines.csv (player, line in SAN, its ECO code, name and book depth), distinct.csv (player,
+ply, type, share), lines.csv (player, line in SAN, its ECO code, name, book depth and
+the textbook moves of that named position), distinct.csv (player,
 temperature, plies, distinct openings among the samples), named.csv (player, opening family, i.e. the name before
 any colon, share of openings, mean book depth within it) and book_depth.csv (player, book depth, share). Human rows have player "Human" and temperature NaN.
 """
@@ -72,7 +73,8 @@ def human(plies, shards):
 
 
 def opening_book():
-    """Position (EPD) -> (ECO, name, plies), from the Lichess opening list; the shortest line wins a tie."""
+    """Position (EPD) -> (ECO, name, plies, textbook moves), from the Lichess opening list; the shortest line wins a
+    tie."""
     shared, _ = _paths()
     book = {}
     for f in sorted((shared / "data" / "openings").glob("?.tsv")):
@@ -83,22 +85,22 @@ def opening_book():
                     board.push_san(tok)
             key = board.epd()
             if key not in book or len(board.move_stack) < book[key][2]:
-                book[key] = (r.eco, r.name, len(board.move_stack))
+                book[key] = (r.eco, r.name, len(board.move_stack), r.pgn)
     return book
 
 
 def name_opening(book, ucis):
-    """(ECO, name, book depth) of the deepest named position reached; ("", "", 0) if none."""
-    board, best = chess.Board(), ("", "", 0)
+    """(ECO, name, book depth, textbook moves) of the deepest named position reached; ("", "", 0, "") if none."""
+    board, best = chess.Board(), ("", "", 0, "")
     for i, u in enumerate(ucis):
         board.push_uci(u)
         if (hit := book.get(board.epd())) is not None:
-            best = (hit[0], hit[1], i + 1)
+            best = (hit[0], hit[1], i + 1, hit[3])
     return best
 
 
 def named_tables(name, book, seqs):
-    rows = pd.DataFrame([name_opening(book, s) for s in seqs], columns=["eco", "name", "depth"])
+    rows = pd.DataFrame([name_opening(book, s)[:3] for s in seqs], columns=["eco", "name", "depth"])
     rows["family"] = rows.name.str.split(":").str[0].replace("", "(none)")
     fam = (rows.groupby("family").agg(share=("depth", "size"), mean_depth=("depth", "mean"))
            .assign(share=lambda d: d.share / len(rows)).sort_values("share", ascending=False).reset_index())
@@ -175,8 +177,8 @@ def main(argv=None):
                 distinct.append({"player": name, "temperature": t, "plies": k,
                                  "distinct": len({tuple(x[:k]) for x in keys}), "samples": a.samples})
         line = search_line(evaluator, a.plies)
-        eco, oname, depth = name_opening(book, [m.uci() for m in _san_to_moves(line)])
-        lines.append({"player": name, "line": line, "eco": eco, "name": oname, "book_depth": depth})
+        eco, oname, depth, pgn = name_opening(book, [m.uci() for m in _san_to_moves(line)])
+        lines.append({"player": name, "line": line, "eco": eco, "name": oname, "book_depth": depth, "book_line": pgn})
         top = moves[int(p.argmax())]
         print(f"{name:>12}: top first move {chess.Board().san(top)} ({p.max():.0%}); search plays {line} "
               f"[{eco} {oname}, book to ply {depth}]", flush=True)
