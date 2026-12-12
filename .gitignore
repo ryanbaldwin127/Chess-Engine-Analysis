@@ -29,3 +29,7 @@ logs/
 .vscode/
 .idea/
 .DS_Store
+
+# Trained models and run records (archive)
+archive/
+*.tar

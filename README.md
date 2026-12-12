@@ -17,6 +17,7 @@ self-play.
 - [System overview diagram](docs/diagrams/system-overview.png): data flow from Lichess games to training and evaluation
 - [Component dependencies diagram](docs/diagrams/component-dependencies.png): who owns each part and what it imports
 - [File structure](docs/file-structure.md): what each file in the repo is for
+- [Trained models and run records](docs/artifacts.md): the final weights, logs and raw results, attached to the `artifacts-v1` release
 - [CLAUDE.md](CLAUDE.md): project rules and conventions for Claude Code sessions
 
 ## Setup
